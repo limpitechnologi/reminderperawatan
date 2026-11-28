@@ -298,21 +298,21 @@ export function AdminShell({
                   </div>
 
                   <Link
-                    href="/admin/monitoring"
+                    href="/admin/profile"
                     onClick={() => setUserDropdownOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
                   >
-                    <Stethoscope className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Monitoring Jadwal PSA</span>
+                    <User className="w-3.5 h-3.5 text-blue-600" />
+                    <span>Profil Dokter</span>
                   </Link>
 
                   <Link
-                    href="/admin/reports"
+                    href="/admin/settings"
                     onClick={() => setUserDropdownOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
                   >
-                    <BarChart3 className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Laporan &amp; Ekspor Data</span>
+                    <Settings className="w-3.5 h-3.5 text-slate-500" />
+                    <span>Pengaturan Sistem</span>
                   </Link>
 
                   <div className="h-px bg-slate-100 my-1" />
