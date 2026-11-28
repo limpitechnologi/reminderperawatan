@@ -72,6 +72,7 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
   const [editFokus, setEditFokus] = useState("");
   const [editNotes, setEditNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [modalError, setModalError] = useState("");
 
   const [showAddVisit, setShowAddVisit] = useState(false);
   const [newSchedule, setNewSchedule] = useState("");
@@ -88,6 +89,7 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
   }, [qrUrl]);
 
   function openEdit(v: VisitItem) {
+    setModalError("");
     setEditingVisit(v);
     setEditStatus(v.statusKehadiran);
     const d = new Date(v.jadwalKontrol);
@@ -103,37 +105,61 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
     e.preventDefault();
     if (!editingVisit) return;
     setSaving(true);
-    await fetch(`/api/admin/visits/${editingVisit.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        statusKehadiran: editStatus,
-        jadwalKontrol: editSchedule,
-        fokusPerawatan: editFokus,
-        catatanKlinis: editNotes,
-      }),
-    });
-    setSaving(false);
-    setEditingVisit(null);
-    router.refresh();
+    setModalError("");
+    try {
+      const res = await fetch(`/api/admin/visits/${editingVisit.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          statusKehadiran: editStatus,
+          jadwalKontrol: editSchedule,
+          fokusPerawatan: editFokus,
+          catatanKlinis: editNotes,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setModalError(data.error || "Gagal memperbarui jadwal kunjungan.");
+        setSaving(false);
+        return;
+      }
+      setSaving(false);
+      setEditingVisit(null);
+      router.refresh();
+    } catch {
+      setModalError("Terjadi kesalahan jaringan.");
+      setSaving(false);
+    }
   }
 
   async function handleAddVisit(e: React.FormEvent) {
     e.preventDefault();
     if (!treatment) return;
     setSaving(true);
-    await fetch("/api/admin/visits", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        treatmentId: treatment.id,
-        jadwalKontrol: newSchedule,
-        fokusPerawatan: newFokus,
-      }),
-    });
-    setSaving(false);
-    setShowAddVisit(false);
-    router.refresh();
+    setModalError("");
+    try {
+      const res = await fetch("/api/admin/visits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          treatmentId: treatment.id,
+          jadwalKontrol: newSchedule,
+          fokusPerawatan: newFokus,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setModalError(data.error || "Gagal menambah jadwal kunjungan.");
+        setSaving(false);
+        return;
+      }
+      setSaving(false);
+      setShowAddVisit(false);
+      router.refresh();
+    } catch {
+      setModalError("Terjadi kesalahan jaringan.");
+      setSaving(false);
+    }
   }
 
   return (
@@ -374,6 +400,11 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
             <h3 className="text-lg font-bold text-slate-900">
               Verifikasi Kunjungan ke-{editingVisit.kunjunganKe}
             </h3>
+            {modalError && (
+              <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+                {modalError}
+              </p>
+            )}
 
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1">
@@ -456,6 +487,11 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
             className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl"
           >
             <h3 className="text-lg font-bold text-slate-900">Tambah Jadwal Kunjungan</h3>
+            {modalError && (
+              <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+                {modalError}
+              </p>
+            )}
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1">
                 Tanggal &amp; Jam Kontrol
