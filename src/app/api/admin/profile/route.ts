@@ -113,8 +113,8 @@ export async function POST(request: Request) {
         phone: updated.phone,
       },
     });
-  } catch (err: any) {
-    if (err?.code === "P2002") {
+  } catch (err: unknown) {
+    if ((err as { code?: string })?.code === "P2002") {
       return NextResponse.json(
         { error: "Email atau nomor telepon telah digunakan akun lain." },
         { status: 400 }

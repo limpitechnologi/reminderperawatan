@@ -31,7 +31,13 @@ const STATUS_CONFIG: Record<string, { color: string; bg: string; text: string; l
   Reschedule: { color: "#f59e0b", bg: "bg-amber-50", text: "text-amber-700", label: "Jadwal Ulang" },
 };
 
-function CustomBarTooltip({ active, payload }: any) {
+interface TooltipPayloadItem {
+  name?: string;
+  value?: number;
+  payload: { name: string };
+}
+
+function CustomBarTooltip({ active, payload }: { active?: boolean; payload?: TooltipPayloadItem[] }) {
   if (active && payload && payload.length) {
     const data = payload[0];
     return (
@@ -47,15 +53,16 @@ function CustomBarTooltip({ active, payload }: any) {
   return null;
 }
 
-function CustomPieTooltip({ active, payload }: any) {
+function CustomPieTooltip({ active, payload }: { active?: boolean; payload?: TooltipPayloadItem[] }) {
   if (active && payload && payload.length) {
     const data = payload[0];
-    const cfg = STATUS_CONFIG[data.name] || { color: "#64748b" };
+    const name = data.name || "";
+    const cfg = STATUS_CONFIG[name] || { color: "#64748b" };
     return (
       <div className="bg-slate-900/95 backdrop-blur-xs text-white p-3 rounded-xl shadow-xl border border-slate-800 text-xs space-y-1">
         <p className="font-bold text-slate-100 flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full" style={{ backgroundColor: cfg.color }} />
-          <span>{data.name}</span>
+          <span>{name}</span>
         </p>
         <p className="text-slate-300">
           Total Sesi: <span className="font-bold text-white">{data.value} Kunjungan</span>
