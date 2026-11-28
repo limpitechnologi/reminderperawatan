@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { VisitRescheduleForm } from "@/components/pasien/VisitRescheduleForm";
 import { AlertTriangle, ArrowLeft, Calendar, CheckCircle2 } from "lucide-react";
+import { ToothMascot } from "@/components/SmileCareMascot";
 
 export default async function PasienVisitDetailPage({
   params,
@@ -36,31 +37,35 @@ export default async function PasienVisitDetailPage({
     visit.statusKehadiran === "TERJADWAL" || visit.statusKehadiran === "RESCHEDULE";
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="max-w-2xl mx-auto space-y-5">
       <div className="flex items-center gap-3">
         <Link
           href="/pasien/visits"
-          className="p-2 rounded-xl bg-white border border-blue-100 text-blue-700 hover:bg-blue-50"
+          className="p-2.5 rounded-2xl bg-white border border-sky-100 text-blue-700 hover:bg-sky-50 shadow-2xs"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div>
-          <h1 className="text-2xl font-extrabold text-blue-950">Detail Kunjungan Kontrol</h1>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-blue-950">
+            Detail Kunjungan Kontrol
+          </h1>
           <p className="text-xs text-slate-500">
             Kontrol ke-{visit.kunjunganKe} dari {visit.treatment.jumlahKunjungan} kunjungan
           </p>
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-blue-100 shadow-sm p-6 space-y-5">
-        <div className="flex items-start justify-between gap-4 p-4 rounded-2xl bg-blue-50 border border-blue-100">
+      <div className="bg-white rounded-3xl border border-sky-100 shadow-xs p-6 space-y-5">
+        <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-100">
           <div className="flex items-center gap-3">
-            <Calendar className="w-6 h-6 text-blue-600 shrink-0" />
+            <div className="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+              <Calendar className="w-5 h-5" />
+            </div>
             <div>
-              <p className="text-xs font-bold text-blue-700">
+              <p className="text-xs font-extrabold text-blue-700">
                 Kontrol {visit.kunjunganKe} • {visit.fokusPerawatan}
               </p>
-              <p className="text-lg font-extrabold text-blue-950">
+              <p className="text-base sm:text-lg font-extrabold text-blue-950">
                 {visit.jadwalKontrol.toLocaleString("id-ID", {
                   dateStyle: "full",
                   timeStyle: "short",
@@ -68,10 +73,11 @@ export default async function PasienVisitDetailPage({
               </p>
             </div>
           </div>
+          <ToothMascot className="w-12 h-12 shrink-0 hidden sm:block" />
         </div>
 
         <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1.5">
-          <p className="text-xs font-bold text-rose-700 flex items-center gap-1.5">
+          <p className="text-xs font-extrabold text-rose-700 flex items-center gap-1.5">
             <AlertTriangle className="w-4 h-4" />
             Penting! Baca sebelum datang
           </p>
@@ -84,7 +90,7 @@ export default async function PasienVisitDetailPage({
 
         <div className="space-y-2.5">
           <h2 className="text-sm font-extrabold text-blue-950">Hal yang Perlu Diperhatikan:</h2>
-          <ul className="space-y-2 text-sm text-slate-700">
+          <ul className="space-y-2.5 text-sm text-slate-700">
             {[
               "Menjaga kebersihan gigi sebelum datang ke klinik",
               "Menghindari makanan keras atau lengket pada sisi gigi yang dirawat",
@@ -93,7 +99,7 @@ export default async function PasienVisitDetailPage({
             ].map((item) => (
               <li key={item} className="flex items-center gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>{item}</span>
+                <span className="text-xs sm:text-sm">{item}</span>
               </li>
             ))}
           </ul>

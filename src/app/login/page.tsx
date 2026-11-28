@@ -3,7 +3,8 @@
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Lock, Mail, Sparkles, Stethoscope, UserRound } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, Mail, Stethoscope, UserRound } from "lucide-react";
+import { ToothLineLogo, ToothMascot } from "@/components/SmileCareMascot";
 
 function LoginForm() {
   const router = useRouter();
@@ -13,6 +14,8 @@ function LoginForm() {
   const [role, setRole] = useState<"DOCTOR" | "PATIENT">(initialRole);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -41,32 +44,19 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-white to-blue-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-blue-50/60 to-white flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-blue-100 p-8 space-y-6">
-        <div className="text-center space-y-2">
-          <Link href="/" className="inline-flex items-center gap-2.5 justify-center">
-            <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <span className="text-2xl font-extrabold text-blue-950">SmileCare</span>
-          </Link>
-          <p className="text-sm text-slate-500">
-            {role === "DOCTOR"
-              ? "Portal Dokter Sp.KG — Pengelolaan Pasien & Jadwal PSA"
-              : "Portal Pasien — Jadwal Kontrol & Edukasi Gigi"}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl">
+        {/* Role Switcher */}
+        <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
           <button
             type="button"
             onClick={() => {
               setRole("PATIENT");
               setError("");
             }}
-            className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition ${
+            className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition ${
               role === "PATIENT"
-                ? "bg-blue-600 text-white shadow-sm"
+                ? "bg-blue-600 text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
@@ -79,9 +69,9 @@ function LoginForm() {
               setRole("DOCTOR");
               setError("");
             }}
-            className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition ${
+            className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition ${
               role === "DOCTOR"
-                ? "bg-slate-900 text-white shadow-sm"
+                ? "bg-blue-900 text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
@@ -90,16 +80,51 @@ function LoginForm() {
           </button>
         </div>
 
+        {/* Header matching reference */}
+        {role === "DOCTOR" ? (
+          <div className="text-center space-y-2 pt-2">
+            <div className="w-16 h-16 rounded-2xl bg-blue-50 text-blue-900 flex items-center justify-center mx-auto">
+              <ToothLineLogo className="w-10 h-10" />
+            </div>
+            <h1 className="text-xl font-extrabold text-slate-900">
+              Selamat Datang
+              <br />
+              Dokter Sp.KG
+            </h1>
+            <p className="text-xs text-slate-500">
+              Silakan login menggunakan akun khusus dokter
+            </p>
+          </div>
+        ) : (
+          <div className="text-center space-y-2 pt-1">
+            <Link href="/" className="inline-flex items-center gap-2 justify-center">
+              <ToothMascot className="w-14 h-14" />
+              <div className="text-left">
+                <span className="text-2xl font-extrabold text-blue-950 block leading-none">
+                  SmileCare
+                </span>
+                <span className="text-[11px] font-semibold text-sky-600">
+                  Sehat Gigi, Hidup Lebih Baik
+                </span>
+              </div>
+            </Link>
+            <div className="pt-2">
+              <h1 className="text-xl font-extrabold text-blue-950">Selamat Datang!</h1>
+              <p className="text-xs text-slate-500">Silakan masuk untuk melanjutkan</p>
+            </div>
+          </div>
+        )}
+
         {error && (
-          <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
+          <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              {role === "DOCTOR" ? "Email Dokter" : "Nomor HP / Email"}
+            <label className="text-xs font-bold text-slate-600">
+              {role === "DOCTOR" ? "Email" : "Nomor HP / Email"}
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -109,44 +134,67 @@ function LoginForm() {
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder={role === "DOCTOR" ? "dokter@smilecare.id" : "0812xxxxxxxx"}
-                className="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm"
+                className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Password
-            </label>
+            <label className="text-xs font-bold text-slate-600">Password</label>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm"
+                className="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                aria-label="Toggle password visibility"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
+
+          {role === "PATIENT" && (
+            <div className="flex items-center justify-between text-xs">
+              <label className="inline-flex items-center gap-2 text-slate-600 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="rounded border-slate-300 text-blue-600"
+                />
+                Ingat saya
+              </label>
+              <span className="text-blue-600 font-semibold">Scan QR lebih cepat</span>
+            </div>
+          )}
 
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-3.5 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 transition shadow-md ${
+            className={`w-full py-3.5 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2 transition shadow-md ${
               role === "DOCTOR"
-                ? "bg-slate-900 hover:bg-slate-800"
+                ? "bg-blue-900 hover:bg-blue-950"
                 : "bg-blue-600 hover:bg-blue-700"
             } disabled:opacity-60`}
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            {role === "DOCTOR" ? "Masuk Portal Dokter" : "Masuk SmileCare"}
+            {role === "DOCTOR" ? "Login" : "Masuk"}
           </button>
         </form>
 
-        <p className="text-center text-xs text-slate-400">
-          Pasien juga dapat langsung memindai QR Code dari kartu pasien untuk akses cepat.
+        <p className="text-center text-[11px] text-slate-400">
+          {role === "PATIENT"
+            ? "Gunakan nomor HP/email terdaftar atau scan QR Code dari dokter."
+            : "Akses khusus Dokter Sp.KG Klinik SmileCare."}
         </p>
       </div>
     </div>

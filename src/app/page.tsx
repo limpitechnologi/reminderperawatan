@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { CalendarCheck, QrCode, ShieldCheck, Sparkles, Stethoscope, UserRound } from "lucide-react";
+import { CalendarCheck, QrCode, ShieldCheck, Stethoscope, UserRound } from "lucide-react";
+import { ToothMascot } from "@/components/SmileCareMascot";
 
 export default async function HomePage() {
   const session = await getSession();
@@ -15,13 +16,11 @@ export default async function HomePage() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-sky-50 via-white to-blue-50 flex flex-col">
       <header className="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
-            <Sparkles className="w-5 h-5" />
-          </div>
+        <div className="flex items-center gap-2.5">
+          <ToothMascot className="w-11 h-11" />
           <div>
             <span className="text-xl font-extrabold text-blue-950 tracking-tight">SmileCare</span>
-            <p className="text-xs text-sky-600 font-medium">Sehat Gigi, Hidup Lebih Baik</p>
+            <p className="text-xs text-sky-600 font-semibold">Sehat Gigi, Hidup Lebih Baik</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
