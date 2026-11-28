@@ -60,10 +60,76 @@ export async function POST() {
       });
     }
 
+    const patientCount = await prisma.patient.count();
+    if (patientCount === 0) {
+      const patientHash = await hashPassword("pasien123");
+      const patientUser = await prisma.user.create({
+        data: {
+          name: "Sinta Maharani",
+          role: "PATIENT",
+          email: "sinta@smilecare.id",
+          phone: "081234567890",
+          password: patientHash,
+        },
+      });
+      const patient = await prisma.patient.create({
+        data: {
+          userId: patientUser.id,
+          noRekamMedis: "RM-00123",
+          tanggalLahir: new Date("1998-05-14"),
+          jenisKelamin: "Perempuan",
+          pendidikan: "S1 / Diploma",
+          pekerjaan: "Karyawan Swasta",
+          qrToken: "demo-sinta-qr",
+        },
+      });
+      const treatment = await prisma.treatment.create({
+        data: {
+          patientId: patient.id,
+          doctorId: doctor.id,
+          nomorGigi: "36",
+          diagnosisPulpa: "Pulpitis Irreversibel",
+          diagnosisApikal: "Symptomatic Apical Periodontitis",
+          kodeIcd: "K04.02",
+          jumlahKunjungan: 3,
+          status: "ON_PROGRESS",
+          catatanKlinis: "Pasien demo awal untuk pengujian.",
+        },
+      });
+      const now = new Date();
+      await prisma.visit.createMany({
+        data: [
+          {
+            treatmentId: treatment.id,
+            kunjunganKe: 1,
+            jadwalKontrol: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
+            tanggalHadir: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
+            fokusPerawatan: "Akses & Preparasi Saluran Akar",
+            statusKehadiran: "HADIR_TEPAT_WAKTU",
+          },
+          {
+            treatmentId: treatment.id,
+            kunjunganKe: 2,
+            jadwalKontrol: new Date(now.getTime() + 4 * 24 * 60 * 60 * 1000),
+            fokusPerawatan: "Medikasi Intrakanal & Evaluasi",
+            statusKehadiran: "TERJADWAL",
+          },
+          {
+            treatmentId: treatment.id,
+            kunjunganKe: 3,
+            jadwalKontrol: new Date(now.getTime() + 18 * 24 * 60 * 60 * 1000),
+            fokusPerawatan: "Obturasi (Pengisian Saluran Akar)",
+            statusKehadiran: "TERJADWAL",
+          },
+        ],
+      });
+    }
+
     return NextResponse.json({
       ok: true,
       message: "Seed berhasil dijalankan",
       doctorEmail: doctor.email,
+      samplePatientPhone: "081234567890",
     });
   } catch (error) {
     console.error("Seed error:", error);

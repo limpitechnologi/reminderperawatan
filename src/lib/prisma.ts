@@ -13,9 +13,14 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient() {
+  const isLocal =
+    !connectionString ||
+    connectionString.includes("localhost") ||
+    connectionString.includes("127.0.0.1");
+
   const pool = new Pool({
     connectionString,
-    ssl: { rejectUnauthorized: false },
+    ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
   });
   const adapter = new PrismaPg(pool);
   return new PrismaClient({ adapter });
