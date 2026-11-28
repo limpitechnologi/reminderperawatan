@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --color-brand-primary: #2563eb;
+  --color-brand-sky: #0ea5e9;
+  --color-brand-soft: #eff6ff;
+  --color-admin-navy: #0f172a;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
