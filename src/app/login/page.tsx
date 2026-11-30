@@ -88,11 +88,10 @@ function LoginForm() {
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 bg-white/90 backdrop-blur-xl rounded-[2rem] shadow-2xl shadow-blue-900/10 border border-white overflow-hidden">
           {/* Left Branding Panel */}
           <div
-            className={`hidden lg:flex lg:col-span-5 flex-col justify-between p-10 text-white transition-colors duration-300 relative overflow-hidden ${
-              isDoctor
-                ? "bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950"
-                : "bg-gradient-to-br from-blue-600 via-blue-700 to-sky-600"
-            }`}
+            className={`hidden lg:flex lg:col-span-5 flex-col justify-between p-10 text-white transition-colors duration-300 relative overflow-hidden ${isDoctor
+              ? "bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950"
+              : "bg-gradient-to-br from-blue-600 via-blue-700 to-sky-600"
+              }`}
           >
             <div className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-white/10 blur-2xl" />
             <div className="pointer-events-none absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-sky-300/20 blur-2xl" />
@@ -169,11 +168,10 @@ function LoginForm() {
                   setRole("PATIENT");
                   setError("");
                 }}
-                className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition ${
-                  !isDoctor
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-200"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
+                className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition ${!isDoctor
+                  ? "bg-blue-600 text-white shadow-md shadow-blue-200"
+                  : "text-slate-600 hover:text-slate-900"
+                  }`}
               >
                 <UserRound className="w-4 h-4 shrink-0" />
                 Pasien
@@ -184,11 +182,10 @@ function LoginForm() {
                   setRole("DOCTOR");
                   setError("");
                 }}
-                className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition ${
-                  isDoctor
-                    ? "bg-slate-900 text-white shadow-md shadow-slate-300"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
+                className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition ${isDoctor
+                  ? "bg-slate-900 text-white shadow-md shadow-slate-300"
+                  : "text-slate-600 hover:text-slate-900"
+                  }`}
               >
                 <Stethoscope className="w-4 h-4 shrink-0" />
                 Dokter Sp.KG
@@ -265,11 +262,10 @@ function LoginForm() {
               <button
                 type="submit"
                 disabled={loading}
-                className={`w-full py-3.5 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg disabled:opacity-60 ${
-                  isDoctor
-                    ? "bg-slate-900 hover:bg-slate-800 shadow-slate-200"
-                    : "bg-blue-600 hover:bg-blue-700 shadow-blue-200"
-                }`}
+                className={`w-full py-3.5 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg disabled:opacity-60 ${isDoctor
+                  ? "bg-slate-900 hover:bg-slate-800 shadow-slate-200"
+                  : "bg-blue-600 hover:bg-blue-700 shadow-blue-200"
+                  }`}
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 {isDoctor ? "Masuk Portal Dokter" : "Masuk ke SmileCare"}
