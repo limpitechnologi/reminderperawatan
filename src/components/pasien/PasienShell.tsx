@@ -8,9 +8,10 @@ import {
   CalendarDays,
   Home,
   LogOut,
-  Sparkles,
+  ShieldCheck,
   UserRound,
 } from "lucide-react";
+import Image from "next/image";
 
 const MENU = [
   { href: "/pasien/dashboard", label: "Beranda", icon: Home },
@@ -37,22 +38,30 @@ export function PasienShell({
   }
 
   return (
-    <div className="min-h-screen flex bg-gradient-to-br from-sky-50 via-blue-50/40 to-white pb-20 lg:pb-0">
+    <div className="min-h-screen flex bg-gradient-to-br from-sky-50/80 via-slate-50 to-blue-50/40 pb-24 lg:pb-0">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col bg-white border-r border-blue-100 shrink-0">
-        <div className="p-6 flex items-center gap-3 border-b border-blue-50">
-          <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
-            <Sparkles className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="font-extrabold text-lg text-blue-950 leading-none">SmileCare</p>
-            <p className="text-[11px] text-sky-600 font-semibold mt-1">
-              Sehat Gigi, Hidup Lebih Baik
-            </p>
-          </div>
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col bg-white border-r border-blue-100/90 shrink-0">
+        <div className="px-5 py-5 flex flex-col gap-2 border-b border-blue-50">
+          <Link href="/pasien/dashboard" className="inline-block">
+            <Image
+              src="/logo-smilecare.png"
+              alt="SmileCare"
+              width={170}
+              height={50}
+              className="h-11 w-auto"
+              priority
+            />
+          </Link>
+          <span className="inline-flex w-fit items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-600 text-[11px] text-white font-semibold tracking-wide">
+            <ShieldCheck className="w-3 h-3 text-sky-200" />
+            Portal Pasien PSA
+          </span>
         </div>
 
-        <nav className="flex-1 p-4 space-y-1.5">
+        <nav className="flex-1 p-3.5 space-y-1">
+          <p className="px-3 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+            Menu Pasien
+          </p>
           {MENU.map((item) => {
             const Icon = item.icon;
             const active = pathname.startsWith(item.href);
@@ -60,27 +69,23 @@ export function PasienShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
                   active
-                    ? "bg-blue-600 text-white shadow-sm"
-                    : "text-slate-600 hover:bg-blue-50 hover:text-blue-700"
+                    ? "bg-blue-600 text-white shadow-sm shadow-blue-600/20"
+                    : "text-slate-600 hover:bg-blue-50/80 hover:text-blue-700"
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className={`w-4 h-4 ${active ? "text-sky-100" : "text-slate-400"}`} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-blue-50 space-y-3">
-          <div className="px-4 py-3 rounded-2xl bg-sky-50 border border-sky-100">
-            <p className="text-[11px] text-sky-700 font-semibold">Pasien SmileCare</p>
-            <p className="text-sm font-bold text-blue-950 truncate">{patientName}</p>
-          </div>
+        <div className="p-3.5 border-t border-blue-50">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-semibold text-rose-600 hover:bg-rose-50 transition"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 transition"
           >
             <LogOut className="w-4 h-4" />
             Keluar
@@ -90,27 +95,57 @@ export function PasienShell({
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Mobile Top Bar */}
-        <header className="lg:hidden bg-white/90 backdrop-blur border-b border-blue-100 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <span className="font-extrabold text-blue-950">SmileCare</span>
+        {/* Top Bar (Mobile + Desktop Top-Right Patient Profile) */}
+        <header className="bg-white/90 backdrop-blur-md border-b border-blue-100/80 px-4 sm:px-8 h-16 flex items-center justify-between gap-2 sticky top-0 z-30">
+          <div className="flex lg:hidden items-center gap-2 shrink-0">
+            <Link href="/pasien/dashboard" className="shrink-0">
+              <Image
+                src="/logo-smilecare.png"
+                alt="SmileCare"
+                width={136}
+                height={40}
+                className="h-8 sm:h-9 w-auto"
+              />
+            </Link>
           </div>
-          <button
-            onClick={handleLogout}
-            className="text-xs font-semibold text-rose-600 px-3 py-1.5 rounded-xl bg-rose-50"
-          >
-            Keluar
-          </button>
+
+          <div className="hidden lg:flex items-center gap-2 text-xs font-medium text-slate-400">
+            <span className="w-2 h-2 rounded-full bg-blue-500" />
+            <span>Pendamping Edukasi &amp; Jadwal Perawatan Saluran Akar (PSA)</span>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+            <Link
+              href="/pasien/profile"
+              className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-2xl bg-sky-50 hover:bg-sky-100/80 border border-sky-200/70 transition max-w-[144px] sm:max-w-xs min-w-0"
+            >
+              <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                <UserRound className="w-4 h-4" />
+              </div>
+              <div className="min-w-0 text-left">
+                <p className="text-[10px] sm:text-[11px] text-sky-700 font-semibold leading-tight hidden sm:block">
+                  Pasien SmileCare
+                </p>
+                <p className="text-xs sm:text-sm font-bold text-blue-950 truncate leading-tight">
+                  {patientName}
+                </p>
+              </div>
+            </Link>
+
+            <button
+              onClick={handleLogout}
+              className="lg:hidden min-h-[40px] text-xs font-bold text-rose-600 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 transition shrink-0"
+            >
+              Keluar
+            </button>
+          </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto">{children}</main>
+        <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto min-w-0">{children}</main>
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-blue-100 flex justify-around py-2 z-40">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-blue-100 flex items-stretch px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] z-40">
         {MENU.map((item) => {
           const Icon = item.icon;
           const active = pathname.startsWith(item.href);
@@ -118,12 +153,12 @@ export function PasienShell({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center gap-1 px-2 py-1 rounded-xl text-[11px] font-semibold ${
-                active ? "text-blue-600" : "text-slate-400"
+              className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-bold transition ${
+                active ? "text-blue-600 bg-blue-50/70" : "text-slate-400"
               }`}
             >
-              <Icon className="w-5 h-5" />
-              <span>{item.label.split(" ")[0]}</span>
+              <Icon className="w-5 h-5 shrink-0" />
+              <span className="truncate max-w-full">{item.label.split(" ")[0]}</span>
             </Link>
           );
         })}

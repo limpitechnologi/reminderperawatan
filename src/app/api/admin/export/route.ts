@@ -11,8 +11,22 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const format = searchParams.get("format") === "csv" ? "csv" : "xlsx";
+  const from = searchParams.get("from");
+  const to = searchParams.get("to");
+
+  const fromDate = from ? new Date(`${from}T00:00:00`) : undefined;
+  const toDate = to ? new Date(`${to}T23:59:59.999`) : undefined;
 
   const visits = await prisma.visit.findMany({
+    where:
+      fromDate || toDate
+        ? {
+            jadwalKontrol: {
+              ...(fromDate ? { gte: fromDate } : {}),
+              ...(toDate ? { lte: toDate } : {}),
+            },
+          }
+        : undefined,
     include: {
       treatment: {
         include: {

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import { UserRound } from "lucide-react";
+import { PatientProfileClient } from "@/components/pasien/PatientProfileClient";
 
 export default async function PasienProfilePage() {
   const session = await getSession();
@@ -9,60 +9,66 @@ export default async function PasienProfilePage() {
 
   const patient = await prisma.patient.findUnique({
     where: { id: session.patientId },
-    include: { user: true },
+    include: {
+      user: true,
+      treatments: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        include: {
+          doctor: {
+            select: {
+              name: true,
+              spesialisasi: true,
+              klinik: true,
+            },
+          },
+          visits: {
+            select: {
+              statusKehadiran: true,
+            },
+          },
+        },
+      },
+    },
   });
 
   if (!patient) redirect("/login?role=patient");
 
+  const latestTreatment = patient.treatments[0];
+  const totalVisits = latestTreatment?.visits.length ?? 0;
+  const completedVisits =
+    latestTreatment?.visits.filter(
+      (v) =>
+        v.statusKehadiran === "HADIR_TEPAT_WAKTU" ||
+        v.statusKehadiran === "HADIR_RESCHEDULE"
+    ).length ?? 0;
+
   return (
-    <div className="max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-blue-950">Profil Pasien</h1>
-        <p className="text-sm text-slate-600">Informasi identitas pasien SmileCare.</p>
-      </div>
-
-      <div className="bg-white rounded-3xl border border-blue-100 shadow-sm p-6 space-y-5">
-        <div className="flex items-center gap-4 border-b border-blue-50 pb-4">
-          <div className="w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center">
-            <UserRound className="w-7 h-7" />
-          </div>
-          <div>
-            <h2 className="text-lg font-extrabold text-blue-950">{patient.user.name}</h2>
-            <p className="text-xs text-sky-600 font-semibold">
-              No. Rekam Medis: {patient.noRekamMedis}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid sm:grid-cols-2 gap-4 text-sm">
-          <div>
-            <p className="text-xs text-slate-500">Nomor HP / WhatsApp</p>
-            <p className="font-semibold text-slate-900">{patient.user.phone}</p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">Email</p>
-            <p className="font-semibold text-slate-900">{patient.user.email || "-"}</p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">Tanggal Lahir</p>
-            <p className="font-semibold text-slate-900">
-              {patient.tanggalLahir.toLocaleDateString("id-ID")}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">Jenis Kelamin</p>
-            <p className="font-semibold text-slate-900">{patient.jenisKelamin}</p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">Pendidikan</p>
-            <p className="font-semibold text-slate-900">{patient.pendidikan || "-"}</p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">Pekerjaan</p>
-            <p className="font-semibold text-slate-900">{patient.pekerjaan || "-"}</p>
-          </div>
-        </div>
-      </div>
-    </div>
+    <PatientProfileClient
+      patient={{
+        noRekamMedis: patient.noRekamMedis,
+        name: patient.user.name,
+        phone: patient.user.phone,
+        email: patient.user.email || "",
+        tanggalLahir: patient.tanggalLahir.toISOString().split("T")[0],
+        jenisKelamin: patient.jenisKelamin,
+        pendidikan: patient.pendidikan || "",
+        pekerjaan: patient.pekerjaan || "",
+        joinedAt: patient.user.createdAt.toISOString(),
+      }}
+      clinicalSummary={
+        latestTreatment
+          ? {
+              doctorName: latestTreatment.doctor?.name || null,
+              doctorSpec: latestTreatment.doctor?.spesialisasi || null,
+              clinicName: latestTreatment.doctor?.klinik || null,
+              diagnosisPulpa: latestTreatment.diagnosisPulpa,
+              nomorGigi: latestTreatment.nomorGigi,
+              totalVisits,
+              completedVisits,
+            }
+          : null
+      }
+    />
   );
 }

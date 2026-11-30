@@ -39,7 +39,7 @@ export default function QrLandingPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-white to-blue-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-sm bg-white rounded-3xl shadow-xl border border-blue-100 p-8 text-center space-y-5">
+      <div className="w-full max-w-sm bg-white rounded-3xl shadow-xl border border-blue-100 p-6 sm:p-8 text-center space-y-5">
         <div className="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
           {status === "loading" && <Loader2 className="w-8 h-8 animate-spin" />}
           {status === "success" && <CheckCircle2 className="w-8 h-8 text-emerald-600" />}
@@ -48,7 +48,7 @@ export default function QrLandingPage() {
 
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 uppercase tracking-wider">
-            <QrCode className="w-3.5 h-3.5" />
+            <QrCode className="w-3.5 h-3.5 shrink-0" />
             SmileCare QR Access
           </div>
           <h1 className="text-lg font-extrabold text-slate-900">
@@ -58,7 +58,7 @@ export default function QrLandingPage() {
                 ? "Akses Terverifikasi"
                 : "Akses Ditolak"}
           </h1>
-          <p className="text-sm text-slate-600">{message}</p>
+          <p className="text-sm text-slate-600 break-words">{message}</p>
         </div>
 
         {status === "error" && (

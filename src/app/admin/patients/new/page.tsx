@@ -7,8 +7,10 @@ import {
   DIAGNOSIS_APIKAL_OPTIONS,
   DIAGNOSIS_PULPA_OPTIONS,
   getSuggestedFokus,
+  type DiagnosisOption,
 } from "@/lib/diagnoses";
-import { ArrowLeft, CalendarPlus, Loader2, Save } from "lucide-react";
+import { DiagnosisCombobox } from "@/components/admin/DiagnosisCombobox";
+import { ArrowLeft, CalendarPlus, Loader2, Save, Stethoscope, UserRound } from "lucide-react";
 
 interface VisitDraft {
   kunjunganKe: number;
@@ -38,6 +40,9 @@ function buildVisits(count: number, prev: VisitDraft[]): VisitDraft[] {
   });
 }
 
+const inputCls =
+  "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/40 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none text-sm transition";
+
 export default function NewPatientPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -62,14 +67,10 @@ export default function NewPatientPage() {
   const [catatanKlinis, setCatatanKlinis] = useState("");
   const [visits, setVisits] = useState<VisitDraft[]>(() => buildVisits(3, []));
 
-  function handlePulpaChange(label: string) {
-    setDiagnosisPulpa(label);
-    const found = DIAGNOSIS_PULPA_OPTIONS.find((o) => o.label === label);
-    if (found) {
-      setKodeIcd(found.kodeIcd);
-      setJumlahKunjungan(found.defaultVisits);
-      setVisits((prev) => buildVisits(found.defaultVisits, prev));
-    }
+  function handleSelectPulpaOption(opt: DiagnosisOption) {
+    setKodeIcd(opt.kodeIcd);
+    setJumlahKunjungan(opt.defaultVisits);
+    setVisits((prev) => buildVisits(opt.defaultVisits, prev));
   }
 
   function handleVisitCountChange(val: number) {
@@ -87,6 +88,14 @@ export default function NewPatientPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    const finalPulpa = diagnosisPulpa.trim();
+    const finalApikal = diagnosisApikal.trim();
+
+    if (!finalPulpa || !finalApikal) {
+      setError("Mohon isi Diagnosis Pulpa dan Diagnosis Apikal.");
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await fetch("/api/admin/patients", {
@@ -102,8 +111,8 @@ export default function NewPatientPage() {
           pendidikan,
           pekerjaan,
           nomorGigi,
-          diagnosisPulpa,
-          diagnosisApikal,
+          diagnosisPulpa: finalPulpa,
+          diagnosisApikal: finalApikal,
           kodeIcd,
           jumlahKunjungan,
           catatanKlinis,
@@ -126,17 +135,19 @@ export default function NewPatientPage() {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <div className="flex items-center gap-3">
+      <div className="flex items-start sm:items-center gap-3.5">
         <Link
           href="/admin/patients"
-          className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 shadow-sm shrink-0 transition"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Tambah Pasien Baru</h1>
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Tambah Pasien Baru
+          </h1>
           <p className="text-sm text-slate-500">
-            Input data pasien, diagnosa PSA, jumlah kunjungan, dan jadwal kontrol awal.
+            Input data pasien, diagnosis kasus PSA, rencana jumlah kunjungan, dan jadwal kontrol awal.
           </p>
         </div>
       </div>
@@ -149,24 +160,33 @@ export default function NewPatientPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Section 1: Data Pasien */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-          <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">
-            1. Data Pasien
-          </h2>
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-7 space-y-5">
+          <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+            <span className="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">
+              1
+            </span>
+            <div className="flex items-center gap-2">
+              <UserRound className="w-4 h-4 text-blue-600" />
+              <h2 className="text-base font-bold text-slate-900">Data Pasien</h2>
+            </div>
+          </div>
+
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">Nama Pasien *</label>
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                Nama Pasien *
+              </label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Contoh: Aurelia Putri"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none"
+                className={inputCls}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
                 No. Rekam Medis *
               </label>
               <input
@@ -175,11 +195,11 @@ export default function NewPatientPage() {
                 value={noRekamMedis}
                 onChange={(e) => setNoRekamMedis(e.target.value)}
                 placeholder="Contoh: RM-00123"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none"
+                className={inputCls}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
                 Tanggal Lahir *
               </label>
               <input
@@ -187,11 +207,11 @@ export default function NewPatientPage() {
                 required
                 value={tanggalLahir}
                 onChange={(e) => setTanggalLahir(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none"
+                className={inputCls}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
                 No. HP (WhatsApp) *
               </label>
               <input
@@ -200,44 +220,50 @@ export default function NewPatientPage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="0812xxxxxxxx"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none"
+                className={inputCls}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">Jenis Kelamin *</label>
-              <div className="flex gap-4 pt-2">
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                Jenis Kelamin *
+              </label>
+              <div className="grid grid-cols-2 gap-2">
                 {["Laki-laki", "Perempuan"].map((jk) => (
-                  <label key={jk} className="inline-flex items-center gap-2 text-sm text-slate-700">
-                    <input
-                      type="radio"
-                      name="jenisKelamin"
-                      value={jk}
-                      checked={jenisKelamin === jk}
-                      onChange={(e) => setJenisKelamin(e.target.value)}
-                    />
+                  <button
+                    key={jk}
+                    type="button"
+                    onClick={() => setJenisKelamin(jk)}
+                    className={`py-2.5 px-3 rounded-xl border text-sm font-semibold transition ${
+                      jenisKelamin === jk
+                        ? "border-blue-600 bg-blue-50 text-blue-700 shadow-sm"
+                        : "border-slate-200 bg-slate-50/40 text-slate-600 hover:bg-slate-100"
+                    }`}
+                  >
                     {jk}
-                  </label>
+                  </button>
                 ))}
               </div>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
-                Email (Opsional)
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                Email <span className="text-slate-400 font-normal normal-case">(opsional)</span>
               </label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="pasien@email.com"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none"
+                className={inputCls}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">Pendidikan</label>
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                Pendidikan
+              </label>
               <select
                 value={pendidikan}
                 onChange={(e) => setPendidikan(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none bg-white"
+                className={inputCls}
               >
                 <option value="SD / SMP">SD / SMP</option>
                 <option value="SMA / SMK">SMA / SMK</option>
@@ -246,79 +272,79 @@ export default function NewPatientPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">Pekerjaan</label>
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                Pekerjaan
+              </label>
               <input
                 type="text"
                 value={pekerjaan}
                 onChange={(e) => setPekerjaan(e.target.value)}
                 placeholder="Contoh: Karyawan Swasta"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none"
+                className={inputCls}
               />
             </div>
           </div>
         </div>
 
         {/* Section 2: Diagnosis & Rencana Perawatan */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-          <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">
-            2. Diagnosis &amp; Rencana Perawatan (PSA)
-          </h2>
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-7 space-y-5">
+          <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+            <span className="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">
+              2
+            </span>
+            <div className="flex items-center gap-2">
+              <Stethoscope className="w-4 h-4 text-blue-600" />
+              <h2 className="text-base font-bold text-slate-900">
+                Diagnosis &amp; Rencana Perawatan (PSA)
+              </h2>
+            </div>
+          </div>
+
           <div className="grid sm:grid-cols-2 gap-4">
+            <DiagnosisCombobox
+              label="Diagnosis Pulpa"
+              required
+              value={diagnosisPulpa}
+              options={DIAGNOSIS_PULPA_OPTIONS}
+              placeholder="Pilih atau ketik diagnosis pulpa..."
+              onChange={setDiagnosisPulpa}
+              onSelectOption={handleSelectPulpaOption}
+            />
+            <DiagnosisCombobox
+              label="Diagnosis Apikal"
+              required
+              value={diagnosisApikal}
+              options={DIAGNOSIS_APIKAL_OPTIONS}
+              placeholder="Pilih atau ketik diagnosis apikal..."
+              onChange={setDiagnosisApikal}
+            />
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
-                Diagnosis Pulpa *
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                Nomor Gigi *
               </label>
-              <select
-                value={diagnosisPulpa}
-                onChange={(e) => handlePulpaChange(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none bg-white"
-              >
-                {DIAGNOSIS_PULPA_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.label}>
-                    {opt.label} ({opt.kodeIcd})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
-                Diagnosis Apikal *
-              </label>
-              <select
-                value={diagnosisApikal}
-                onChange={(e) => setDiagnosisApikal(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none bg-white"
-              >
-                {DIAGNOSIS_APIKAL_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.label}>
-                    {opt.label} ({opt.kodeIcd})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">Nomor Gigi *</label>
               <input
                 type="text"
                 required
                 value={nomorGigi}
                 onChange={(e) => setNomorGigi(e.target.value)}
                 placeholder="Contoh: 16 / 36 / 46"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none"
+                className={inputCls}
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">Kode ICD</label>
+                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                  Kode ICD
+                </label>
                 <input
                   type="text"
                   value={kodeIcd}
                   onChange={(e) => setKodeIcd(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none"
+                  className={inputCls}
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">
+                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
                   Jumlah Kunjungan *
                 </label>
                 <input
@@ -327,32 +353,41 @@ export default function NewPatientPage() {
                   max={12}
                   value={jumlahKunjungan}
                   onChange={(e) => handleVisitCountChange(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-blue-700 focus:border-blue-500 outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-blue-50/40 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none text-sm font-bold text-blue-700 transition"
                 />
               </div>
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-600 mb-1">Catatan Klinis</label>
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                Catatan Klinis
+              </label>
               <textarea
                 rows={2}
                 value={catatanKlinis}
                 onChange={(e) => setCatatanKlinis(e.target.value)}
                 placeholder="Catatan klinis awal dokter..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none"
+                className={inputCls}
               />
             </div>
           </div>
         </div>
 
         {/* Section 3: Jadwal Kunjungan (1..N) */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <CalendarPlus className="w-4 h-4 text-blue-600" />
-              3. Penjadwalan Kunjungan ({jumlahKunjungan} Kunjungan)
-            </h2>
-            <span className="text-xs text-slate-500">
-              Pengingat H-1 otomatis dijadwalkan untuk setiap kunjungan
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-7 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div className="flex items-center gap-3">
+              <span className="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">
+                3
+              </span>
+              <div className="flex items-center gap-2">
+                <CalendarPlus className="w-4 h-4 text-blue-600" />
+                <h2 className="text-base font-bold text-slate-900">
+                  Penjadwalan Kunjungan ({jumlahKunjungan} Kunjungan)
+                </h2>
+              </div>
+            </div>
+            <span className="text-xs font-medium text-blue-700 bg-blue-50 border border-blue-100 px-3 py-1 rounded-full">
+              Pengingat H-1 otomatis dijadwalkan
             </span>
           </div>
 
@@ -360,13 +395,16 @@ export default function NewPatientPage() {
             {visits.map((v) => (
               <div
                 key={v.kunjunganKe}
-                className="grid sm:grid-cols-12 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 items-center"
+                className="grid sm:grid-cols-12 gap-3 p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 items-center"
               >
-                <div className="sm:col-span-2 font-bold text-sm text-blue-900">
-                  Kunjungan {v.kunjunganKe}
+                <div className="sm:col-span-2 flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    {v.kunjunganKe}
+                  </span>
+                  <span className="font-bold text-sm text-slate-900">Kunjungan {v.kunjunganKe}</span>
                 </div>
-                <div className="sm:col-span-5">
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                <div className="sm:col-span-5 min-w-0">
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                     Tanggal &amp; Jam Kontrol
                   </label>
                   <input
@@ -374,11 +412,11 @@ export default function NewPatientPage() {
                     required
                     value={v.jadwalKontrol}
                     onChange={(e) => updateVisit(v.kunjunganKe, "jadwalKontrol", e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm"
+                    className="w-full min-w-0 max-w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm"
                   />
                 </div>
-                <div className="sm:col-span-5">
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                <div className="sm:col-span-5 min-w-0">
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                     Fokus Perawatan / Tindakan
                   </label>
                   <input
@@ -386,7 +424,7 @@ export default function NewPatientPage() {
                     required
                     value={v.fokusPerawatan}
                     onChange={(e) => updateVisit(v.kunjunganKe, "fokusPerawatan", e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-blue-500 outline-none text-sm"
                   />
                 </div>
               </div>
@@ -394,17 +432,17 @@ export default function NewPatientPage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-3 pt-1">
           <Link
             href="/admin/patients"
-            className="px-5 py-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className="w-full sm:w-auto text-center px-5 py-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
           >
             Batal
           </Link>
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow-md disabled:opacity-60"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow-lg shadow-blue-600/20 disabled:opacity-60 transition"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Simpan &amp; Generate QR Code

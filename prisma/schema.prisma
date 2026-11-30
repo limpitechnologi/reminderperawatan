@@ -7,6 +7,120 @@ datasource db {
   provider = "postgresql"
 }
 
+model User {
+  id           Int         @id @default(autoincrement())
+  name         String
+  role         Role        @default(PATIENT)
+  email        String?     @unique
+  phone        String      @unique
+  password     String
+  spesialisasi String?
+  noStr        String?     @map("no_str")
+  klinik       String?
+  alamatKlinik String?     @map("alamat_klinik")
+  jamPraktik   String?     @map("jam_praktik")
+  bio          String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @default(now()) @updatedAt
+  patient      Patient?
+  treatments   Treatment[] @relation("DoctorTreatments")
+
+  @@map("users")
+}
+
+model Patient {
+  id           Int           @id @default(autoincrement())
+  userId       Int           @unique @map("user_id")
+  noRekamMedis String        @unique @map("no_rekam_medis")
+  tanggalLahir DateTime      @map("tanggal_lahir") @db.Date
+  jenisKelamin String        @map("jenis_kelamin")
+  pendidikan   String?
+  pekerjaan    String?
+  qrToken      String        @unique @map("qr_token")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @default(now()) @updatedAt
+  activityLogs ActivityLog[]
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  treatments   Treatment[]
+
+  @@map("patients")
+}
+
+model Treatment {
+  id              Int             @id @default(autoincrement())
+  patientId       Int             @map("patient_id")
+  doctorId        Int             @map("doctor_id")
+  nomorGigi       String          @map("nomor_gigi")
+  diagnosisPulpa  String          @map("diagnosis_pulpa")
+  diagnosisApikal String          @map("diagnosis_apikal")
+  kodeIcd         String          @map("kode_icd")
+  jumlahKunjungan Int             @map("jumlah_kunjungan")
+  status          TreatmentStatus @default(ON_PROGRESS)
+  catatanKlinis   String?         @map("catatan_klinis")
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @default(now()) @updatedAt
+  doctor          User            @relation("DoctorTreatments", fields: [doctorId], references: [id])
+  patient         Patient         @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  visits          Visit[]
+
+  @@map("treatments")
+}
+
+model Visit {
+  id               Int         @id @default(autoincrement())
+  treatmentId      Int         @map("treatment_id")
+  kunjunganKe      Int         @map("kunjungan_ke")
+  jadwalKontrol    DateTime    @map("jadwal_kontrol")
+  tanggalHadir     DateTime?   @map("tanggal_hadir")
+  fokusPerawatan   String      @map("fokus_perawatan")
+  statusKehadiran  VisitStatus @default(TERJADWAL) @map("status_kehadiran")
+  jumlahReschedule Int         @default(0) @map("jumlah_reschedule")
+  catatanKlinis    String?     @map("catatan_klinis")
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @default(now()) @updatedAt
+  reminders        Reminder[]
+  treatment        Treatment   @relation(fields: [treatmentId], references: [id], onDelete: Cascade)
+
+  @@map("visits")
+}
+
+model Reminder {
+  id          Int      @id @default(autoincrement())
+  visitId     Int      @map("visit_id")
+  waktuKirim  DateTime @map("waktu_kirim")
+  kanal       String   @default("WHATSAPP")
+  statusKirim String   @default("PENDING") @map("status_kirim")
+  pesan       String?
+  createdAt   DateTime @default(now())
+  visit       Visit    @relation(fields: [visitId], references: [id], onDelete: Cascade)
+
+  @@map("reminders")
+}
+
+model Education {
+  id         Int      @id @default(autoincrement())
+  judul      String
+  kategori   String
+  jenisMedia String   @map("jenis_media")
+  urlMedia   String?  @map("url_media")
+  ringkasan  String
+  konten     String?
+  createdAt  DateTime @default(now())
+
+  @@map("educations")
+}
+
+model ActivityLog {
+  id             Int      @id @default(autoincrement())
+  patientId      Int      @map("patient_id")
+  jenisAktivitas String   @map("jenis_aktivitas")
+  referenceId    Int?     @map("reference_id")
+  waktuAkses     DateTime @default(now()) @map("waktu_akses")
+  patient        Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@map("activity_logs")
+}
+
 enum Role {
   DOCTOR
   PATIENT
@@ -24,118 +138,4 @@ enum VisitStatus {
   RESCHEDULE
   HADIR_RESCHEDULE
   NO_SHOW
-}
-
-model User {
-  id         Int         @id @default(autoincrement())
-  name       String
-  role       Role        @default(PATIENT)
-  email      String?     @unique
-  phone      String      @unique
-  password   String
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
-
-  patient    Patient?
-  treatments Treatment[] @relation("DoctorTreatments")
-
-  @@map("users")
-}
-
-model Patient {
-  id           Int           @id @default(autoincrement())
-  userId       Int           @unique @map("user_id")
-  noRekamMedis String        @unique @map("no_rekam_medis")
-  tanggalLahir DateTime      @map("tanggal_lahir") @db.Date
-  jenisKelamin String        @map("jenis_kelamin")
-  pendidikan   String?
-  pekerjaan    String?
-  qrToken      String        @unique @map("qr_token")
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  treatments   Treatment[]
-  activityLogs ActivityLog[]
-
-  @@map("patients")
-}
-
-model Treatment {
-  id              Int             @id @default(autoincrement())
-  patientId       Int             @map("patient_id")
-  doctorId        Int             @map("doctor_id")
-  nomorGigi       String          @map("nomor_gigi")
-  diagnosisPulpa  String          @map("diagnosis_pulpa")
-  diagnosisApikal String          @map("diagnosis_apikal")
-  kodeIcd         String          @map("kode_icd")
-  jumlahKunjungan Int             @map("jumlah_kunjungan")
-  status          TreatmentStatus @default(ON_PROGRESS)
-  catatanKlinis   String?         @map("catatan_klinis") @db.Text
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-
-  patient         Patient         @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  doctor          User            @relation("DoctorTreatments", fields: [doctorId], references: [id])
-  visits          Visit[]
-
-  @@map("treatments")
-}
-
-model Visit {
-  id               Int         @id @default(autoincrement())
-  treatmentId      Int         @map("treatment_id")
-  kunjunganKe      Int         @map("kunjungan_ke")
-  jadwalKontrol    DateTime    @map("jadwal_kontrol")
-  tanggalHadir     DateTime?   @map("tanggal_hadir")
-  fokusPerawatan   String      @map("fokus_perawatan")
-  statusKehadiran  VisitStatus @default(TERJADWAL) @map("status_kehadiran")
-  jumlahReschedule Int         @default(0) @map("jumlah_reschedule")
-  catatanKlinis    String?     @map("catatan_klinis") @db.Text
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
-
-  treatment        Treatment   @relation(fields: [treatmentId], references: [id], onDelete: Cascade)
-  reminders        Reminder[]
-
-  @@map("visits")
-}
-
-model Reminder {
-  id          Int      @id @default(autoincrement())
-  visitId     Int      @map("visit_id")
-  waktuKirim  DateTime @map("waktu_kirim")
-  kanal       String   @default("WHATSAPP")
-  statusKirim String   @default("PENDING") @map("status_kirim")
-  pesan       String?  @db.Text
-  createdAt   DateTime @default(now())
-
-  visit       Visit    @relation(fields: [visitId], references: [id], onDelete: Cascade)
-
-  @@map("reminders")
-}
-
-model Education {
-  id         Int      @id @default(autoincrement())
-  judul      String
-  kategori   String
-  jenisMedia String   @map("jenis_media")
-  urlMedia   String?  @map("url_media")
-  ringkasan  String   @db.Text
-  konten     String?  @db.Text
-  createdAt  DateTime @default(now())
-
-  @@map("educations")
-}
-
-model ActivityLog {
-  id             Int      @id @default(autoincrement())
-  patientId      Int      @map("patient_id")
-  jenisAktivitas String   @map("jenis_aktivitas")
-  referenceId    Int?     @map("reference_id")
-  waktuAkses     DateTime @default(now()) @map("waktu_akses")
-
-  patient        Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
-
-  @@map("activity_logs")
 }

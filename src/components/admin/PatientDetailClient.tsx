@@ -54,17 +54,26 @@ interface PatientData {
   }>;
 }
 
-const STATUS_BADGE: Record<string, string> = {
-  TERJADWAL: "bg-blue-100 text-blue-700",
-  HADIR_TEPAT_WAKTU: "bg-emerald-100 text-emerald-700",
-  RESCHEDULE: "bg-amber-100 text-amber-700",
-  HADIR_RESCHEDULE: "bg-teal-100 text-teal-700",
-  NO_SHOW: "bg-rose-100 text-rose-700",
+const STATUS_DISPLAY: Record<string, { label: string; cls: string }> = {
+  TERJADWAL: { label: "Terjadwal", cls: "bg-blue-100 text-blue-700" },
+  HADIR_TEPAT_WAKTU: { label: "Selesai", cls: "bg-emerald-100 text-emerald-700" },
+  RESCHEDULE: { label: "Reschedule", cls: "bg-amber-100 text-amber-700" },
+  HADIR_RESCHEDULE: { label: "Selesai", cls: "bg-teal-100 text-teal-700" },
+  NO_SHOW: { label: "Belum / Tidak Hadir", cls: "bg-rose-100 text-rose-700" },
 };
+
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
+}
 
 export function PatientDetailClient({ patient }: { patient: PatientData }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"visits" | "qr" | "info" | "history">("visits");
+  const [activeTab, setActiveTab] = useState<"info" | "visits" | "qr" | "history">("visits");
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [editingVisit, setEditingVisit] = useState<VisitItem | null>(null);
   const [editStatus, setEditStatus] = useState("");
@@ -138,251 +147,362 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 no-print">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/admin/patients"
-            className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-extrabold text-slate-900">{patient.user.name}</h1>
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                  treatment?.status === "COMPLETED"
-                    ? "bg-emerald-100 text-emerald-700"
-                    : "bg-blue-100 text-blue-700"
-                }`}
-              >
-                {treatment?.status === "COMPLETED" ? "Selesai" : "On-Progress"}
-              </span>
-            </div>
-            <p className="text-sm text-slate-500">
-              No. RM: {patient.noRekamMedis} •{" "}
-              {treatment
-                ? `${treatment.diagnosisPulpa} (${treatment.jumlahKunjungan} Kunjungan)`
-                : "Belum ada rencana perawatan"}
-            </p>
-          </div>
+      {/* Top Back + Page Heading */}
+      <div className="flex items-start sm:items-center gap-3.5 no-print">
+        <Link
+          href="/admin/patients"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 shadow-sm shrink-0 transition"
+        >
+          <ArrowLeft className="w-4 h-4" />
+        </Link>
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Detail Pasien
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500">
+            Informasi klinis, jadwal kunjungan, QR Code akses, dan riwayat aktivitas.
+          </p>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 no-print">
-        {[
-          { id: "visits", label: "Jadwal & Kunjungan", icon: Calendar },
-          { id: "qr", label: "QR Code Pasien", icon: QrCode },
-          { id: "info", label: "Informasi Pasien", icon: User },
-          { id: "history", label: "Riwayat Akses", icon: History },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition ${
-                activeTab === tab.id
-                  ? "bg-slate-900 text-white"
-                  : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Tab: Visits */}
-      {activeTab === "visits" && treatment && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">Jadwal &amp; Riwayat Kunjungan</h2>
-              <p className="text-xs text-slate-500">
-                Gigi {treatment.nomorGigi} • {treatment.diagnosisPulpa} / {treatment.diagnosisApikal} ({treatment.kodeIcd})
+      {/* Unified Card Header + Underlined Tabs */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-slate-50/70 via-white to-white no-print">
+          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-600 text-white font-extrabold text-base sm:text-lg flex items-center justify-center shrink-0 shadow-sm shadow-blue-600/20">
+              {getInitials(patient.user.name) || "PS"}
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 truncate">{patient.user.name}</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                No. Rekam Medis:{" "}
+                <span className="font-mono font-bold text-slate-700">{patient.noRekamMedis}</span>
+              </p>
+              <p className="text-xs text-slate-600 mt-0.5 font-medium">
+                {treatment
+                  ? `${treatment.diagnosisPulpa} – ${treatment.jumlahKunjungan} Kunjungan (Gigi ${treatment.nomorGigi})`
+                  : "Belum ada rencana perawatan"}
               </p>
             </div>
-            <button
-              onClick={() => setShowAddVisit(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"
-            >
-              <Plus className="w-4 h-4" />
-              Tambah Jadwal
-            </button>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-200">
-                <tr>
-                  <th className="px-4 py-3">Kunjungan</th>
-                  <th className="px-4 py-3">Jadwal Kontrol</th>
-                  <th className="px-4 py-3">Tindakan / Fokus</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Catatan Klinis</th>
-                  <th className="px-4 py-3 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {treatment.visits.map((v) => (
-                  <tr key={v.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3.5 font-bold text-slate-900">
-                      Kunjungan {v.kunjunganKe}
-                    </td>
-                    <td className="px-4 py-3.5 text-slate-700">
-                      {new Date(v.jadwalKontrol).toLocaleString("id-ID", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })}
-                    </td>
-                    <td className="px-4 py-3.5 text-slate-700">{v.fokusPerawatan}</td>
-                    <td className="px-4 py-3.5">
-                      <span
-                        className={`inline-flex px-2.5 py-1 rounded-full text-xs font-bold ${
-                          STATUS_BADGE[v.statusKehadiran] || "bg-slate-100 text-slate-700"
-                        }`}
+          <span
+            className={`px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 whitespace-nowrap ${
+              treatment?.status === "COMPLETED"
+                ? "bg-emerald-100 text-emerald-700"
+                : "bg-sky-100 text-sky-700"
+            }`}
+          >
+            {treatment?.status === "COMPLETED" ? "Selesai" : "On-Progress"}
+          </span>
+        </div>
+
+        {/* Underlined Tab Bar */}
+        <div className="flex overflow-x-auto border-b border-slate-200 px-3 sm:px-6 gap-1 no-print">
+          {[
+            { id: "info", label: "Informasi Pasien", icon: User },
+            { id: "visits", label: "Jadwal & Kunjungan", icon: Calendar },
+            { id: "qr", label: "QR Code", icon: QrCode },
+            { id: "history", label: "Riwayat", icon: History },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as typeof activeTab)}
+                className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-3.5 text-xs sm:text-sm font-bold border-b-2 transition -mb-px whitespace-nowrap shrink-0 ${
+                  isActive
+                    ? "border-blue-600 text-blue-600"
+                    : "border-transparent text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tab: Info */}
+        {activeTab === "info" && (
+          <div className="p-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+            {[
+              { label: "Nama Lengkap", value: patient.user.name },
+              { label: "No. Rekam Medis", value: patient.noRekamMedis, mono: true },
+              { label: "No. HP / WhatsApp", value: patient.user.phone },
+              { label: "Email", value: patient.user.email || "-" },
+              {
+                label: "Tanggal Lahir",
+                value: new Date(patient.tanggalLahir).toLocaleDateString("id-ID"),
+              },
+              { label: "Jenis Kelamin", value: patient.jenisKelamin },
+              {
+                label: "Pendidikan / Pekerjaan",
+                value: `${patient.pendidikan || "-"} / ${patient.pekerjaan || "-"}`,
+              },
+              ...(treatment
+                ? [
+                    {
+                      label: "Diagnosa Pulpa & Apikal",
+                      value: `${treatment.diagnosisPulpa} / ${treatment.diagnosisApikal}`,
+                    },
+                    {
+                      label: "Kode ICD & Nomor Gigi",
+                      value: `${treatment.kodeIcd} • Gigi ${treatment.nomorGigi}`,
+                    },
+                  ]
+                : []),
+            ].map((field) => (
+              <div
+                key={field.label}
+                className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/70"
+              >
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  {field.label}
+                </p>
+                <p
+                  className={`font-bold text-slate-900 mt-1 ${
+                    field.mono ? "font-mono text-xs" : ""
+                  }`}
+                >
+                  {field.value}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Tab: Visits */}
+        {activeTab === "visits" && (
+          <div className="p-6 space-y-4">
+            {!treatment ? (
+              <p className="text-sm text-slate-500 text-center py-8">
+                Pasien belum memiliki rencana perawatan PSA.
+              </p>
+            ) : (
+              <>
+                {/* Mobile Visit Cards */}
+                <div className="md:hidden space-y-3">
+                  {treatment.visits.map((v) => {
+                    const st = STATUS_DISPLAY[v.statusKehadiran] || {
+                      label: v.statusKehadiran.replace(/_/g, " "),
+                      cls: "bg-slate-100 text-slate-700",
+                    };
+                    return (
+                      <div
+                        key={v.id}
+                        className="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 space-y-2.5"
                       >
-                        {v.statusKehadiran.replace(/_/g, " ")}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-500 max-w-xs truncate">
-                      {v.catatanKlinis || "-"}
-                    </td>
-                    <td className="px-4 py-3.5 text-right">
-                      <button
-                        onClick={() => openEdit(v)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        Ubah / Verifikasi
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* Tab: QR Code */}
-      {activeTab === "qr" && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 max-w-lg mx-auto text-center space-y-5">
-          <div>
-            <h2 className="text-lg font-extrabold text-slate-900">Kartu QR Code Pasien</h2>
-            <p className="text-xs text-slate-500 mt-1">
-              Berikan QR Code ini kepada pasien untuk mengakses jadwal kontrol &amp; edukasi SmileCare.
-            </p>
-          </div>
-
-          <div className="p-6 rounded-2xl bg-sky-50 border border-sky-200 inline-block">
-            {qrDataUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={qrDataUrl} alt="QR Code Pasien" className="w-56 h-56 mx-auto rounded-xl" />
-            )}
-            <p className="mt-3 font-bold text-slate-900">{patient.user.name}</p>
-            <p className="text-xs text-slate-600">No. RM: {patient.noRekamMedis}</p>
-          </div>
-
-          <p className="text-xs font-mono text-slate-400 break-all">{qrUrl}</p>
-
-          <div className="flex justify-center gap-3 no-print">
-            <a
-              href={qrDataUrl}
-              download={`QR-${patient.noRekamMedis}-${patient.user.name}.png`}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700"
-            >
-              <Download className="w-4 h-4" />
-              Unduh QR Code
-            </a>
-            <button
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800"
-            >
-              <Printer className="w-4 h-4" />
-              Cetak
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Tab: Info */}
-      {activeTab === "info" && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 grid sm:grid-cols-2 gap-4 text-sm">
-          <div>
-            <p className="text-xs text-slate-500">Nama Lengkap</p>
-            <p className="font-semibold text-slate-900">{patient.user.name}</p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">No. Rekam Medis</p>
-            <p className="font-semibold text-slate-900">{patient.noRekamMedis}</p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">No. HP / WhatsApp</p>
-            <p className="font-semibold text-slate-900">{patient.user.phone}</p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">Tanggal Lahir</p>
-            <p className="font-semibold text-slate-900">
-              {new Date(patient.tanggalLahir).toLocaleDateString("id-ID")}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">Jenis Kelamin</p>
-            <p className="font-semibold text-slate-900">{patient.jenisKelamin}</p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500">Pendidikan / Pekerjaan</p>
-            <p className="font-semibold text-slate-900">
-              {patient.pendidikan || "-"} / {patient.pekerjaan || "-"}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Tab: History */}
-      {activeTab === "history" && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-3">
-          <h2 className="text-base font-bold text-slate-900">Log Aktivitas Pasien</h2>
-          {patient.activityLogs.length === 0 ? (
-            <p className="text-sm text-slate-500">Belum ada aktivitas tercatat.</p>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {patient.activityLogs.map((log) => (
-                <div key={log.id} className="py-2.5 flex items-center justify-between text-sm">
-                  <span className="font-semibold text-slate-800">{log.jenisAktivitas}</span>
-                  <span className="text-xs text-slate-500">
-                    {new Date(log.waktuAkses).toLocaleString("id-ID")}
-                  </span>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-sm text-slate-900">
+                            Kunjungan {v.kunjunganKe}
+                          </span>
+                          <span className={`inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${st.cls}`}>
+                            {st.label}
+                          </span>
+                        </div>
+                        <p className="text-xs font-medium text-slate-700">{v.fokusPerawatan}</p>
+                        {v.catatanKlinis && (
+                          <p className="text-xs text-slate-500">Catatan: {v.catatanKlinis}</p>
+                        )}
+                        <div className="flex items-center justify-between gap-2 pt-1 text-xs">
+                          <span className="font-semibold text-slate-700">
+                            {new Date(v.jadwalKontrol).toLocaleDateString("id-ID", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })}{" "}
+                            •{" "}
+                            {new Date(v.jadwalKontrol).toLocaleTimeString("id-ID", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                          <button
+                            onClick={() => openEdit(v)}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white transition"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            Ubah
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              ))}
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200/80">
+                  <table className="w-full text-sm text-left">
+                    <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-slate-500 font-bold border-b border-slate-200">
+                      <tr>
+                        <th className="px-4 py-3">Kunjungan</th>
+                        <th className="px-4 py-3">Tanggal</th>
+                        <th className="px-4 py-3">Tindakan</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3">Catatan</th>
+                        <th className="px-4 py-3 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {treatment.visits.map((v) => {
+                        const st = STATUS_DISPLAY[v.statusKehadiran] || {
+                          label: v.statusKehadiran.replace(/_/g, " "),
+                          cls: "bg-slate-100 text-slate-700",
+                        };
+                        return (
+                          <tr key={v.id} className="hover:bg-slate-50/70 transition">
+                            <td className="px-4 py-3.5 font-bold text-slate-900 whitespace-nowrap">
+                              Kunjungan {v.kunjunganKe}
+                            </td>
+                            <td className="px-4 py-3.5 text-slate-700 whitespace-nowrap">
+                              <p className="font-semibold">
+                                {new Date(v.jadwalKontrol).toLocaleDateString("id-ID", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                })}
+                              </p>
+                              <p className="text-[11px] text-slate-400">
+                                {new Date(v.jadwalKontrol).toLocaleTimeString("id-ID", {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </p>
+                            </td>
+                            <td className="px-4 py-3.5 text-slate-700 font-medium">
+                              {v.fokusPerawatan}
+                            </td>
+                            <td className="px-4 py-3.5 whitespace-nowrap">
+                              <span
+                                className={`inline-flex px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap ${st.cls}`}
+                              >
+                                {st.label}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3.5 text-xs text-slate-500 max-w-xs truncate">
+                              {v.catatanKlinis || "-"}
+                            </td>
+                            <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                              <button
+                                onClick={() => openEdit(v)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 whitespace-nowrap transition"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                                Ubah
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="flex justify-end pt-1">
+                  <button
+                    onClick={() => setShowAddVisit(true)}
+                    className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 shadow-sm transition"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Tambah / Atur Ulang Jadwal
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Tab: QR Code */}
+        {activeTab === "qr" && (
+          <div className="p-8 flex flex-col sm:flex-row items-center justify-center gap-8 max-w-2xl mx-auto">
+            <div className="p-5 rounded-2xl bg-sky-50/80 border border-sky-200 shadow-sm shrink-0">
+              {qrDataUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={qrDataUrl} alt="QR Code Pasien" className="w-48 h-48 rounded-xl bg-white p-2" />
+              )}
             </div>
-          )}
-        </div>
-      )}
+
+            <div className="space-y-4 text-center sm:text-left">
+              <div>
+                <h3 className="text-lg font-extrabold text-slate-900">QR Code Pasien</h3>
+                <p className="text-sm text-slate-500 mt-1 leading-relaxed">
+                  Berikan QR Code ini kepada pasien untuk mengakses web edukasi dan pengingat SmileCare.
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-500 space-y-1">
+                <p className="font-bold text-slate-900 text-sm">{patient.user.name}</p>
+                <p>No. RM: {patient.noRekamMedis}</p>
+                <p className="font-mono text-[11px] text-slate-400 break-all">{qrUrl}</p>
+              </div>
+
+              <div className="flex flex-wrap justify-center sm:justify-start gap-2.5 no-print">
+                <a
+                  href={qrDataUrl}
+                  download={`QR-${patient.noRekamMedis}-${patient.user.name}.png`}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow-sm shadow-blue-600/20 transition"
+                >
+                  <Download className="w-4 h-4" />
+                  Unduh QR Code
+                </a>
+                <button
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50 transition"
+                >
+                  <Printer className="w-4 h-4" />
+                  Cetak
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab: History */}
+        {activeTab === "history" && (
+          <div className="p-6 space-y-3">
+            <h3 className="text-base font-bold text-slate-900">Riwayat Akses Pasien</h3>
+            {patient.activityLogs.length === 0 ? (
+              <div className="py-8 text-center">
+                <History className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                <p className="text-sm text-slate-500">Belum ada aktivitas tercatat.</p>
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {patient.activityLogs.map((log) => (
+                  <div key={log.id} className="py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span className="font-semibold text-slate-800">{log.jenisAktivitas}</span>
+                    <span className="text-xs text-slate-500">
+                      {new Date(log.waktuAkses).toLocaleString("id-ID")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Modal Edit Visit */}
       {editingVisit && (
-        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <form
             onSubmit={saveVisitEdit}
-            className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl"
+            className="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto"
           >
-            <h3 className="text-lg font-bold text-slate-900">
+            <h3 className="text-lg font-extrabold text-slate-900">
               Verifikasi Kunjungan ke-{editingVisit.kunjunganKe}
             </h3>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
                 Status Kehadiran
               </label>
               <select
                 value={editStatus}
                 onChange={(e) => setEditStatus(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:border-blue-500 outline-none"
               >
                 <option value="TERJADWAL">Terjadwal</option>
                 <option value="HADIR_TEPAT_WAKTU">Hadir Tepat Waktu</option>
@@ -393,38 +513,38 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
                 Jadwal Kontrol
               </label>
               <input
                 type="datetime-local"
                 value={editSchedule}
                 onChange={(e) => setEditSchedule(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"
+                className="w-full min-w-0 max-w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
                 Tindakan / Fokus Perawatan
               </label>
               <input
                 type="text"
                 value={editFokus}
                 onChange={(e) => setEditFokus(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
                 Catatan Klinis
               </label>
               <textarea
                 rows={3}
                 value={editNotes}
                 onChange={(e) => setEditNotes(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none"
               />
             </div>
 
@@ -432,7 +552,7 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
               <button
                 type="button"
                 onClick={() => setEditingVisit(null)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold"
+                className="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -450,14 +570,14 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
 
       {/* Modal Add Visit */}
       {showAddVisit && (
-        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <form
             onSubmit={handleAddVisit}
-            className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl"
+            className="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto"
           >
-            <h3 className="text-lg font-bold text-slate-900">Tambah Jadwal Kunjungan</h3>
+            <h3 className="text-lg font-extrabold text-slate-900">Tambah Jadwal Kunjungan</h3>
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
                 Tanggal &amp; Jam Kontrol
               </label>
               <input
@@ -465,11 +585,11 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
                 required
                 value={newSchedule}
                 onChange={(e) => setNewSchedule(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"
+                className="w-full min-w-0 max-w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
                 Fokus Perawatan
               </label>
               <input
@@ -477,14 +597,14 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
                 required
                 value={newFokus}
                 onChange={(e) => setNewFokus(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowAddVisit(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold"
+                className="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-slate-50"
               >
                 Batal
               </button>

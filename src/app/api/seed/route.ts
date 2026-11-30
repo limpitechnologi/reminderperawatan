@@ -30,7 +30,7 @@ export async function POST() {
             judul: "Perawatan Saluran Akar (PSA)",
             kategori: "Edukasi PSA",
             jenisMedia: "VIDEO",
-            urlMedia: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            urlMedia: "https://www.youtube.com/embed/4XImalWXPu0",
             ringkasan:
               "Kenali proses, tujuan, dan hal penting sebelum serta sesudah menjalani Perawatan Saluran Akar (PSA).",
             konten:

@@ -13,3 +13,13 @@
     display: none !important;
   }
 }
+
+html,
+body {
+  overflow-x: clip;
+}
+
+input[type="date"],
+input[type="datetime-local"] {
+  max-width: 100%;
+}
