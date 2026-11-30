@@ -7,7 +7,9 @@ import {
   Briefcase,
   Building2,
   CalendarDays,
+  Check,
   CheckCircle2,
+  Copy,
   Eye,
   EyeOff,
   FileBadge2,
@@ -34,6 +36,7 @@ interface PatientProfileProps {
     pendidikan: string;
     pekerjaan: string;
     joinedAt: string;
+    accessPassword: string | null;
   };
   clinicalSummary: {
     doctorName: string | null;
@@ -110,6 +113,19 @@ export function PatientProfileClient({ patient, clinicalSummary }: PatientProfil
   const [showConfirm, setShowConfirm] = useState(false);
   const [pwSaving, setPwSaving] = useState(false);
   const [pwMsg, setPwMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [savedPassword, setSavedPassword] = useState<string | null>(patient.accessPassword);
+  const [showSavedPw, setShowSavedPw] = useState(false);
+  const [copiedField, setCopiedField] = useState<"login" | "pw" | null>(null);
+
+  async function handleCopy(text: string, field: "login" | "pw") {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(field);
+      setTimeout(() => setCopiedField((prev) => (prev === field ? null : prev)), 2000);
+    } catch {
+      // Clipboard API fallback ignored cleanly
+    }
+  }
 
   const initials = useMemo(() => getInitials(name), [name]);
   const pwStrength = useMemo(() => getPasswordStrength(newPassword), [newPassword]);
@@ -186,10 +202,12 @@ export function PatientProfileClient({ patient, clinicalSummary }: PatientProfil
         setPwMsg({ type: "err", text: data.error || "Gagal memperbarui kata sandi." });
         return;
       }
+      setSavedPassword(newPassword);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
       setPwMsg({ type: "ok", text: data.message || "Kata sandi berhasil diperbarui." });
+      router.refresh();
     } catch {
       setPwMsg({ type: "err", text: "Terjadi kesalahan jaringan." });
     } finally {
@@ -524,6 +542,109 @@ export function PatientProfileClient({ patient, clinicalSummary }: PatientProfil
             )}
           </div>
 
+          {/* Kredensial Login Manual (Untuk Login Email / No. HP) */}
+          <div className="bg-white rounded-3xl border border-blue-100 shadow-sm p-5 sm:p-6 space-y-4">
+            <div className="flex items-center gap-3 border-b border-blue-50 pb-4">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-base font-extrabold text-blue-950">
+                  Kredensial Login Manual
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Gunakan data ini jika ingin masuk tanpa memindai QR Code
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    {email ? "Email / No. HP Masuk" : "Nomor HP Masuk"}
+                  </p>
+                  <p className="text-xs sm:text-sm font-bold text-slate-900 truncate mt-0.5">
+                    {email || phone}
+                  </p>
+                  {email && phone && (
+                    <p className="text-[11px] text-slate-500 truncate">Atau No. HP: {phone}</p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(email || phone, "login")}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:text-blue-700 hover:border-blue-200 shrink-0 transition"
+                >
+                  {copiedField === "login" ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      Tersalin
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      Salin
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {!email && (
+                <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/80 rounded-xl px-3 py-2 leading-relaxed">
+                  Email belum diisi. Anda bisa login memakai <strong>Nomor HP</strong> di atas, atau isi kolom <strong>Email</strong> di formulir identitas sebelah lalu klik Simpan Profil.
+                </p>
+              )}
+
+              <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-3.5 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Kata Sandi Akun
+                  </p>
+                  {savedPassword ? (
+                    <p className="font-mono text-sm font-extrabold text-blue-950 tracking-wide mt-0.5 break-all">
+                      {showSavedPw ? savedPassword : "•".repeat(Math.min(12, Math.max(8, savedPassword.length)))}
+                    </p>
+                  ) : (
+                    <p className="text-xs font-medium text-slate-600 mt-0.5">
+                      Tersimpan aman — silakan atur kata sandi baru di bawah bila diperlukan.
+                    </p>
+                  )}
+                </div>
+
+                {savedPassword && (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setShowSavedPw((prev) => !prev)}
+                      className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl bg-white border border-blue-100 text-slate-600 hover:text-blue-700 transition"
+                      aria-label={showSavedPw ? "Sembunyikan kata sandi akun" : "Tampilkan kata sandi akun"}
+                    >
+                      {showSavedPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(savedPassword, "pw")}
+                      className="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl bg-white border border-blue-100 text-[11px] font-bold text-slate-600 hover:text-blue-700 transition"
+                    >
+                      {copiedField === "pw" ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          Tersalin
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          Salin
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
           {/* Keamanan & Kata Sandi */}
           <form
             onSubmit={handleChangePassword}
@@ -554,9 +675,20 @@ export function PatientProfileClient({ patient, clinicalSummary }: PatientProfil
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
-                  Kata Sandi Saat Ini *
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider">
+                    Kata Sandi Saat Ini *
+                  </label>
+                  {savedPassword && currentPassword !== savedPassword && (
+                    <button
+                      type="button"
+                      onClick={() => setCurrentPassword(savedPassword)}
+                      className="text-[11px] font-bold text-blue-600 hover:text-blue-700 hover:underline"
+                    >
+                      Isi otomatis sandi saat ini
+                    </button>
+                  )}
+                </div>
                 <div className="relative">
                   <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input

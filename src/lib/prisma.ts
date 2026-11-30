@@ -7,7 +7,7 @@ const connectionString =
   process.env.POSTGRES_URL_NON_POOLING ||
   process.env.DATABASE_URL;
 
-const PRISMA_SCHEMA_VERSION = "2026-11-30-v2";
+const PRISMA_SCHEMA_VERSION = "2026-11-30-v3";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;

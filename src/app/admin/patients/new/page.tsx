@@ -10,7 +10,7 @@ import {
   type DiagnosisOption,
 } from "@/lib/diagnoses";
 import { DiagnosisCombobox } from "@/components/admin/DiagnosisCombobox";
-import { ArrowLeft, CalendarPlus, Loader2, Save, Stethoscope, UserRound } from "lucide-react";
+import { ArrowLeft, CalendarPlus, Eye, EyeOff, KeyRound, Loader2, Save, Stethoscope, UserRound } from "lucide-react";
 
 interface VisitDraft {
   kunjunganKe: number;
@@ -54,6 +54,8 @@ export default function NewPatientPage() {
   const [tanggalLahir, setTanggalLahir] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [jenisKelamin, setJenisKelamin] = useState("Perempuan");
   const [pendidikan, setPendidikan] = useState("S1 / Diploma");
   const [pekerjaan, setPekerjaan] = useState("");
@@ -105,6 +107,7 @@ export default function NewPatientPage() {
           name,
           phone,
           email,
+          password: password.trim() || undefined,
           noRekamMedis,
           tanggalLahir,
           jenisKelamin,
@@ -282,6 +285,36 @@ export default function NewPatientPage() {
                 placeholder="Contoh: Karyawan Swasta"
                 className={inputCls}
               />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                Kata Sandi Akun Pasien{" "}
+                <span className="text-slate-400 font-normal normal-case">
+                  (opsional — default: pasien123)
+                </span>
+              </label>
+              <div className="relative">
+                <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  minLength={6}
+                  placeholder="Minimal 6 karakter atau kosongkan untuk sandi bawaan (pasien123)"
+                  className={`${inputCls} pl-10 pr-10`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-lg"
+                  aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-1">
+                Kata sandi ini akan tampil di kartu QR Admin serta halaman Profil Pasien setelah scan QR agar pasien dapat login manual via Email / No. HP.
+              </p>
             </div>
           </div>
         </div>

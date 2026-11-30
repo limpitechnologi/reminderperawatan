@@ -9,7 +9,10 @@ import {
   Calendar,
   Download,
   Edit3,
+  Eye,
+  EyeOff,
   History,
+  KeyRound,
   Plus,
   Printer,
   QrCode,
@@ -35,6 +38,7 @@ interface PatientData {
   pendidikan: string | null;
   pekerjaan: string | null;
   qrToken: string;
+  accessPassword?: string | null;
   user: { id: number; name: string; email: string | null; phone: string };
   treatments: Array<{
     id: number;
@@ -85,6 +89,7 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
   const [showAddVisit, setShowAddVisit] = useState(false);
   const [newSchedule, setNewSchedule] = useState("");
   const [newFokus, setNewFokus] = useState("Kontrol Lanjutan");
+  const [showAccessPw, setShowAccessPw] = useState(false);
 
   const treatment = patient.treatments[0];
   const qrUrl =
@@ -416,7 +421,7 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
 
         {/* Tab: QR Code */}
         {activeTab === "qr" && (
-          <div className="p-8 flex flex-col sm:flex-row items-center justify-center gap-8 max-w-2xl mx-auto">
+          <div className="p-5 sm:p-8 flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-8 max-w-2xl mx-auto">
             <div className="p-5 rounded-2xl bg-sky-50/80 border border-sky-200 shadow-sm shrink-0">
               {qrDataUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -424,7 +429,7 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
               )}
             </div>
 
-            <div className="space-y-4 text-center sm:text-left">
+            <div className="space-y-4 text-center sm:text-left min-w-0 w-full">
               <div>
                 <h3 className="text-lg font-extrabold text-slate-900">QR Code Pasien</h3>
                 <p className="text-sm text-slate-500 mt-1 leading-relaxed">
@@ -432,10 +437,41 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-500 space-y-1">
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-500 space-y-1.5 text-left">
                 <p className="font-bold text-slate-900 text-sm">{patient.user.name}</p>
                 <p>No. RM: {patient.noRekamMedis}</p>
                 <p className="font-mono text-[11px] text-slate-400 break-all">{qrUrl}</p>
+
+                <div className="pt-2 mt-2 border-t border-slate-200/80 space-y-1">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Kredensial Login Manual Pasien
+                  </p>
+                  <p className="text-slate-700 break-all">
+                    Email / No. HP:{" "}
+                    <strong className="font-semibold text-slate-900">
+                      {patient.user.email || patient.user.phone}
+                    </strong>
+                  </p>
+                  {patient.accessPassword && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-slate-700">
+                        <KeyRound className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                        Kata Sandi:{" "}
+                        <strong className="font-mono text-slate-900">
+                          {showAccessPw ? patient.accessPassword : "••••••••"}
+                        </strong>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowAccessPw((prev) => !prev)}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:text-blue-700 no-print"
+                      >
+                        {showAccessPw ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                        {showAccessPw ? "Sembunyikan" : "Lihat"}
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="flex flex-wrap justify-center sm:justify-start gap-2.5 no-print">

@@ -74,6 +74,7 @@ export async function POST(request: Request) {
             tanggalLahir: new Date(tanggalLahir),
             jenisKelamin,
             qrToken,
+            accessPassword: password,
           },
         },
       },

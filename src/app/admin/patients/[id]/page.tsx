@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { verifyPassword } from "@/lib/auth";
 import { PatientDetailClient } from "@/components/admin/PatientDetailClient";
 
 export default async function AdminPatientDetailPage({
@@ -14,7 +15,7 @@ export default async function AdminPatientDetailPage({
   const patient = await prisma.patient.findUnique({
     where: { id: patientId },
     include: {
-      user: { select: { id: true, name: true, email: true, phone: true } },
+      user: { select: { id: true, name: true, email: true, phone: true, password: true } },
       treatments: {
         orderBy: { createdAt: "desc" },
         include: {
@@ -30,6 +31,12 @@ export default async function AdminPatientDetailPage({
 
   if (!patient) notFound();
 
+  let accessPassword = patient.accessPassword;
+  if (!accessPassword) {
+    const isDefault = await verifyPassword("pasien123", patient.user.password);
+    if (isDefault) accessPassword = "pasien123";
+  }
+
   const serialized = {
     id: patient.id,
     noRekamMedis: patient.noRekamMedis,
@@ -38,7 +45,13 @@ export default async function AdminPatientDetailPage({
     pendidikan: patient.pendidikan,
     pekerjaan: patient.pekerjaan,
     qrToken: patient.qrToken,
-    user: patient.user,
+    accessPassword: accessPassword || null,
+    user: {
+      id: patient.user.id,
+      name: patient.user.name,
+      email: patient.user.email,
+      phone: patient.user.phone,
+    },
     treatments: patient.treatments.map((t) => ({
       id: t.id,
       nomorGigi: t.nomorGigi,

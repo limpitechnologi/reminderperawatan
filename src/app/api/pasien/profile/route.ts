@@ -67,10 +67,16 @@ export async function PATCH(request: Request) {
       }
 
       const hashedPassword = await hashPassword(newPassword);
-      await prisma.user.update({
-        where: { id: patient.userId },
-        data: { password: hashedPassword },
-      });
+      await prisma.$transaction([
+        prisma.user.update({
+          where: { id: patient.userId },
+          data: { password: hashedPassword },
+        }),
+        prisma.patient.update({
+          where: { id: patient.id },
+          data: { accessPassword: newPassword },
+        }),
+      ]);
 
       return NextResponse.json({ ok: true, message: "Kata sandi berhasil diperbarui." });
     }

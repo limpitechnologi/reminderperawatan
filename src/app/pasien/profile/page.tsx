@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
+import { getSession, verifyPassword } from "@/lib/auth";
 import { PatientProfileClient } from "@/components/pasien/PatientProfileClient";
 
 export default async function PasienProfilePage() {
@@ -34,6 +34,12 @@ export default async function PasienProfilePage() {
 
   if (!patient) redirect("/login?role=patient");
 
+  let accessPassword = patient.accessPassword;
+  if (!accessPassword) {
+    const isDefault = await verifyPassword("pasien123", patient.user.password);
+    if (isDefault) accessPassword = "pasien123";
+  }
+
   const latestTreatment = patient.treatments[0];
   const totalVisits = latestTreatment?.visits.length ?? 0;
   const completedVisits =
@@ -55,6 +61,7 @@ export default async function PasienProfilePage() {
         pendidikan: patient.pendidikan || "",
         pekerjaan: patient.pekerjaan || "",
         joinedAt: patient.user.createdAt.toISOString(),
+        accessPassword: accessPassword || null,
       }}
       clinicalSummary={
         latestTreatment

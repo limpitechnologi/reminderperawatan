@@ -34,10 +34,11 @@ model Patient {
   noRekamMedis String        @unique @map("no_rekam_medis")
   tanggalLahir DateTime      @map("tanggal_lahir") @db.Date
   jenisKelamin String        @map("jenis_kelamin")
-  pendidikan   String?
-  pekerjaan    String?
-  qrToken      String        @unique @map("qr_token")
-  createdAt    DateTime      @default(now())
+  pendidikan     String?
+  pekerjaan      String?
+  qrToken        String        @unique @map("qr_token")
+  accessPassword String?       @map("access_password")
+  createdAt      DateTime      @default(now())
   updatedAt    DateTime      @default(now()) @updatedAt
   activityLogs ActivityLog[]
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)

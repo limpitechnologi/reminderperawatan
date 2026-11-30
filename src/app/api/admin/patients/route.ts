@@ -145,8 +145,17 @@ export async function POST(request: Request) {
       );
     }
 
+    const trimmedPassword = password?.trim();
+    if (trimmedPassword && trimmedPassword.length < 6) {
+      return NextResponse.json(
+        { error: "Kata sandi awal pasien minimal 6 karakter." },
+        { status: 400 }
+      );
+    }
+
+    const plainPassword = trimmedPassword || "pasien123";
     const visitCount = Math.max(1, Math.min(20, Number(jumlahKunjungan) || 1));
-    const hashedPassword = await hashPassword(password || "pasien123");
+    const hashedPassword = await hashPassword(plainPassword);
     const qrToken = randomUUID().replace(/-/g, "").slice(0, 16);
 
     const now = new Date();
@@ -186,6 +195,7 @@ export async function POST(request: Request) {
             pendidikan: pendidikan || null,
             pekerjaan: pekerjaan?.trim() || null,
             qrToken,
+            accessPassword: plainPassword,
           },
         });
 
