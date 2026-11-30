@@ -108,76 +108,92 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <Link
           href="/admin/patients"
-          className="group bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-blue-300 hover:shadow-md transition flex items-center justify-between"
+          className="group bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-blue-300 hover:shadow-md transition flex flex-col justify-between gap-3 min-w-0 h-full"
         >
-          <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wide sm:tracking-wider leading-snug">
               Total Pasien
             </p>
-            <p className="text-3xl font-extrabold text-slate-900 mt-1.5">{totalPatients}</p>
-            <p className="text-[11px] text-blue-600 font-semibold mt-1 inline-flex items-center gap-1 opacity-80 group-hover:opacity-100">
-              Lihat daftar <ArrowRight className="w-3 h-3" />
-            </p>
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+              <Users className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
-            <Users className="w-6 h-6" />
+          <div>
+            <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-none">
+              {totalPatients}
+            </p>
+            <p className="text-[11px] text-blue-600 font-semibold mt-1.5 inline-flex items-center gap-1 opacity-85 group-hover:opacity-100">
+              Lihat daftar <ArrowRight className="w-3 h-3 shrink-0" />
+            </p>
           </div>
         </Link>
 
         <Link
           href="/admin/schedule?filter=today"
-          className="group bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-sky-300 hover:shadow-md transition flex items-center justify-between"
+          className="group bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-sky-300 hover:shadow-md transition flex flex-col justify-between gap-3 min-w-0 h-full"
         >
-          <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wide sm:tracking-wider leading-snug">
               Kunjungan Hari Ini
             </p>
-            <p className="text-3xl font-extrabold text-slate-900 mt-1.5">{todayVisits}</p>
-            <p className="text-[11px] text-sky-600 font-semibold mt-1 inline-flex items-center gap-1 opacity-80 group-hover:opacity-100">
-              Lihat jadwal <ArrowRight className="w-3 h-3" />
-            </p>
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+              <CalendarClock className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0">
-            <CalendarClock className="w-6 h-6" />
+          <div>
+            <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-none">
+              {todayVisits}
+            </p>
+            <p className="text-[11px] text-sky-600 font-semibold mt-1.5 inline-flex items-center gap-1 opacity-85 group-hover:opacity-100">
+              Lihat jadwal <ArrowRight className="w-3 h-3 shrink-0" />
+            </p>
           </div>
         </Link>
 
         <Link
           href="/admin/monitoring?tab=on-progress"
-          className="group bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-amber-300 hover:shadow-md transition flex items-center justify-between"
+          className="group bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-amber-300 hover:shadow-md transition flex flex-col justify-between gap-3 min-w-0 h-full"
         >
-          <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wide sm:tracking-wider leading-snug">
               Pasien On-Progress
             </p>
-            <p className="text-3xl font-extrabold text-slate-900 mt-1.5">{onProgressCount}</p>
-            <p className="text-[11px] text-amber-600 font-semibold mt-1 inline-flex items-center gap-1 opacity-80 group-hover:opacity-100">
-              Pantau progres <ArrowRight className="w-3 h-3" />
-            </p>
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+              <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-            <Clock className="w-6 h-6" />
+          <div>
+            <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-none">
+              {onProgressCount}
+            </p>
+            <p className="text-[11px] text-amber-600 font-semibold mt-1.5 inline-flex items-center gap-1 opacity-85 group-hover:opacity-100">
+              Pantau progres <ArrowRight className="w-3 h-3 shrink-0" />
+            </p>
           </div>
         </Link>
 
         <Link
           href="/admin/schedule?filter=completed"
-          className="group bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-emerald-300 hover:shadow-md transition flex items-center justify-between"
+          className="group bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-emerald-300 hover:shadow-md transition flex flex-col justify-between gap-3 min-w-0 h-full"
         >
-          <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wide sm:tracking-wider leading-snug">
               Kunjungan Selesai
             </p>
-            <p className="text-3xl font-extrabold text-slate-900 mt-1.5">{completedVisitsCount}</p>
-            <p className="text-[11px] text-emerald-600 font-semibold mt-1 inline-flex items-center gap-1 opacity-80 group-hover:opacity-100">
-              Rekap selesai <ArrowRight className="w-3 h-3" />
-            </p>
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-6 h-6" />
+          <div>
+            <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-none">
+              {completedVisitsCount}
+            </p>
+            <p className="text-[11px] text-emerald-600 font-semibold mt-1.5 inline-flex items-center gap-1 opacity-85 group-hover:opacity-100">
+              Rekap selesai <ArrowRight className="w-3 h-3 shrink-0" />
+            </p>
           </div>
         </Link>
       </div>
