@@ -6,6 +6,7 @@ import {
   Bell,
   BookOpen,
   CalendarDays,
+  ClipboardCheck,
   Home,
   LogOut,
   ShieldCheck,
@@ -14,11 +15,12 @@ import {
 import Image from "next/image";
 
 const MENU = [
-  { href: "/pasien/dashboard", label: "Beranda", icon: Home },
-  { href: "/pasien/visits", label: "Kunjungan Kontrol", icon: CalendarDays },
-  { href: "/pasien/education", label: "Edukasi", icon: BookOpen },
-  { href: "/pasien/notifications", label: "Notifikasi", icon: Bell },
-  { href: "/pasien/profile", label: "Profil", icon: UserRound },
+  { href: "/pasien/dashboard", label: "Beranda", icon: Home, mobile: true },
+  { href: "/pasien/visits", label: "Kunjungan Kontrol", icon: CalendarDays, mobile: true },
+  { href: "/pasien/education", label: "Edukasi", icon: BookOpen, mobile: true },
+  { href: "/pasien/quiz", label: "Kuis Pemahaman", icon: ClipboardCheck, mobile: false },
+  { href: "/pasien/notifications", label: "Notifikasi", icon: Bell, mobile: true },
+  { href: "/pasien/profile", label: "Profil", icon: UserRound, mobile: true },
 ];
 
 export function PasienShell({
@@ -146,7 +148,7 @@ export function PasienShell({
 
       {/* Mobile Bottom Navigation */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-blue-100 flex items-stretch px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] z-40">
-        {MENU.map((item) => {
+        {MENU.filter((item) => item.mobile).map((item) => {
           const Icon = item.icon;
           const active = pathname.startsWith(item.href);
           return (

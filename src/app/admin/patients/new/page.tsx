@@ -65,12 +65,23 @@ export default function NewPatientPage() {
   const [diagnosisPulpa, setDiagnosisPulpa] = useState(DIAGNOSIS_PULPA_OPTIONS[0].label);
   const [diagnosisApikal, setDiagnosisApikal] = useState(DIAGNOSIS_APIKAL_OPTIONS[0].label);
   const [kodeIcd, setKodeIcd] = useState(DIAGNOSIS_PULPA_OPTIONS[0].kodeIcd);
+  const [selectedGuide, setSelectedGuide] = useState<DiagnosisOption | null>(
+    DIAGNOSIS_PULPA_OPTIONS[0]
+  );
   const [jumlahKunjungan, setJumlahKunjungan] = useState(3);
   const [catatanKlinis, setCatatanKlinis] = useState("");
   const [visits, setVisits] = useState<VisitDraft[]>(() => buildVisits(3, []));
 
   function handleSelectPulpaOption(opt: DiagnosisOption) {
     setKodeIcd(opt.kodeIcd);
+    setSelectedGuide(opt);
+    setJumlahKunjungan(opt.defaultVisits);
+    setVisits((prev) => buildVisits(opt.defaultVisits, prev));
+  }
+
+  function handleSelectApikalOption(opt: DiagnosisOption) {
+    setKodeIcd(opt.kodeIcd);
+    setSelectedGuide(opt);
     setJumlahKunjungan(opt.defaultVisits);
     setVisits((prev) => buildVisits(opt.defaultVisits, prev));
   }
@@ -335,22 +346,41 @@ export default function NewPatientPage() {
 
           <div className="grid sm:grid-cols-2 gap-4">
             <DiagnosisCombobox
-              label="Diagnosis Pulpa"
+              label="Diagnosis Pulpa / Karies (K02 / K04)"
               required
               value={diagnosisPulpa}
               options={DIAGNOSIS_PULPA_OPTIONS}
-              placeholder="Pilih atau ketik diagnosis pulpa..."
+              placeholder="Cari atau ketik diagnosis / kode K02 atau K04..."
               onChange={setDiagnosisPulpa}
               onSelectOption={handleSelectPulpaOption}
             />
             <DiagnosisCombobox
-              label="Diagnosis Apikal"
+              label="Diagnosis Apikal / Periradikuler (K04)"
               required
               value={diagnosisApikal}
               options={DIAGNOSIS_APIKAL_OPTIONS}
-              placeholder="Pilih atau ketik diagnosis apikal..."
+              placeholder="Cari atau ketik diagnosis periapikal / K04..."
               onChange={setDiagnosisApikal}
+              onSelectOption={handleSelectApikalOption}
             />
+            {selectedGuide && (selectedGuide.acuanTindakan || selectedGuide.catatanKunjungan) && (
+              <div className="sm:col-span-2 rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3 text-xs space-y-1">
+                <p className="font-bold text-blue-950">
+                  Acuan Klinis ({selectedGuide.kodeIcd} — {selectedGuide.label}):
+                </p>
+                {selectedGuide.acuanTindakan && (
+                  <p className="text-slate-700">
+                    <span className="font-semibold">Tindakan:</span> {selectedGuide.acuanTindakan}
+                  </p>
+                )}
+                {selectedGuide.catatanKunjungan && (
+                  <p className="text-slate-600">
+                    <span className="font-semibold">Rekomendasi Kunjungan:</span>{" "}
+                    {selectedGuide.catatanKunjungan}
+                  </p>
+                )}
+              </div>
+            )}
             <div>
               <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
                 Nomor Gigi *

@@ -40,9 +40,10 @@ model Patient {
   accessPassword String?       @map("access_password")
   createdAt      DateTime      @default(now())
   updatedAt    DateTime      @default(now()) @updatedAt
-  activityLogs ActivityLog[]
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  treatments   Treatment[]
+  activityLogs    ActivityLog[]
+  quizSubmissions QuizSubmission[]
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  treatments      Treatment[]
 
   @@map("patients")
 }
@@ -63,6 +64,7 @@ model Treatment {
   doctor          User            @relation("DoctorTreatments", fields: [doctorId], references: [id])
   patient         Patient         @relation(fields: [patientId], references: [id], onDelete: Cascade)
   visits          Visit[]
+  quizSubmission  QuizSubmission?
 
   @@map("treatments")
 }
@@ -120,6 +122,33 @@ model ActivityLog {
   patient        Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
 
   @@map("activity_logs")
+}
+
+model QuizSubmission {
+  id             Int       @id @default(autoincrement())
+  treatmentId    Int       @unique @map("treatment_id")
+  patientId      Int       @map("patient_id")
+  answers        Json
+  score          Int
+  totalQuestions Int       @default(10) @map("total_questions")
+  submittedAt    DateTime  @default(now()) @map("submitted_at")
+  treatment      Treatment @relation(fields: [treatmentId], references: [id], onDelete: Cascade)
+  patient        Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@map("quiz_submissions")
+}
+
+model QuizQuestion {
+  id            Int      @id @default(autoincrement())
+  orderNumber   Int      @map("order_number")
+  question      String
+  options       Json
+  correctOption String   @map("correct_option")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("quiz_questions")
 }
 
 enum Role {

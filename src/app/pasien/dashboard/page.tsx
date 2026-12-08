@@ -13,6 +13,7 @@ import {
   CalendarCheck,
   CheckCircle2,
   ChevronRight,
+  ClipboardCheck,
   Clock,
   HeartHandshake,
   MapPin,
@@ -47,6 +48,14 @@ export default async function PasienDashboardPage() {
               },
             },
             visits: { orderBy: { kunjunganKe: "asc" } },
+            quizSubmission: {
+              select: {
+                id: true,
+                score: true,
+                totalQuestions: true,
+                submittedAt: true,
+              },
+            },
           },
         },
       },
@@ -77,6 +86,11 @@ export default async function PasienDashboardPage() {
   );
 
   const daysUntilNext = nextVisit ? computeDaysUntil(nextVisit.jadwalKontrol) : null;
+  const isTreatmentCompleted =
+    Boolean(treatment) &&
+    (treatment.status === "COMPLETED" ||
+      (visits.length > 0 && completedCount === visits.length));
+  const quizSubmission = treatment?.quizSubmission ?? null;
 
   return (
     <div className="w-full space-y-6">
@@ -344,11 +358,67 @@ export default async function PasienDashboardPage() {
                 </div>
               </div>
             ) : (
-              <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center gap-2.5">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                {treatment
-                  ? "Selamat! Seluruh jadwal kunjungan kontrol PSA Anda telah selesai."
-                  : "Belum ada jadwal kontrol berikutnya."}
+              <div className="space-y-3">
+                <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center gap-2.5">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                  {treatment
+                    ? "Selamat! Seluruh jadwal kunjungan kontrol PSA Anda telah selesai."
+                    : "Belum ada jadwal kontrol berikutnya."}
+                </div>
+
+                {isTreatmentCompleted && (
+                  <div
+                    className={`p-5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                      quizSubmission
+                        ? "bg-sky-50/70 border-sky-200"
+                        : "bg-gradient-to-r from-blue-600 to-sky-600 border-blue-500 text-white shadow-md shadow-blue-600/15"
+                    }`}
+                  >
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                          quizSubmission
+                            ? "bg-sky-100 text-blue-700"
+                            : "bg-white/20 text-white"
+                        }`}
+                      >
+                        <ClipboardCheck className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p
+                          className={`text-sm font-extrabold ${
+                            quizSubmission ? "text-blue-950" : "text-white"
+                          }`}
+                        >
+                          {quizSubmission
+                            ? `Kuis Pemahaman PSA Selesai (Skor ${quizSubmission.score}/${quizSubmission.totalQuestions})`
+                            : "Kuis Evaluasi Pemahaman PSA Tersedia!"}
+                        </p>
+                        <p
+                          className={`text-xs mt-0.5 leading-relaxed ${
+                            quizSubmission ? "text-slate-600" : "text-sky-100"
+                          }`}
+                        >
+                          {quizSubmission
+                            ? "Terima kasih telah menyelesaikan kuis pemahaman pada akhir rangkaian perawatan Anda."
+                            : "Seluruh kunjungan Anda telah selesai. Silakan isi 10 soal kuis pemahaman perawatan saluran akar."}
+                        </p>
+                      </div>
+                    </div>
+
+                    <Link
+                      href="/pasien/quiz"
+                      className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0 transition ${
+                        quizSubmission
+                          ? "bg-white border border-sky-200 text-blue-700 hover:bg-sky-50"
+                          : "bg-white text-blue-700 hover:bg-sky-50 shadow-sm"
+                      }`}
+                    >
+                      {quizSubmission ? "Lihat Ringkasan" : "Kerjakan Kuis"}
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    </Link>
+                  </div>
+                )}
               </div>
             )}
           </div>

@@ -4,9 +4,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import QRCode from "qrcode";
+import type { AdminQuizQuestionDTO } from "@/lib/quiz-store";
 import {
   ArrowLeft,
+  Award,
   Calendar,
+  CheckCircle2,
+  ClipboardCheck,
   Download,
   Edit3,
   Eye,
@@ -17,6 +21,7 @@ import {
   Printer,
   QrCode,
   User,
+  XCircle,
 } from "lucide-react";
 
 interface VisitItem {
@@ -50,6 +55,13 @@ interface PatientData {
     status: string;
     catatanKlinis: string | null;
     visits: VisitItem[];
+    quizSubmission?: {
+      id: number;
+      score: number;
+      totalQuestions: number;
+      submittedAt: string;
+      answers: Record<string, string>;
+    } | null;
   }>;
   activityLogs: Array<{
     id: number;
@@ -75,9 +87,15 @@ function getInitials(name: string) {
     .join("");
 }
 
-export function PatientDetailClient({ patient }: { patient: PatientData }) {
+export function PatientDetailClient({
+  patient,
+  quizQuestions,
+}: {
+  patient: PatientData;
+  quizQuestions: AdminQuizQuestionDTO[];
+}) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"info" | "visits" | "qr" | "history">("visits");
+  const [activeTab, setActiveTab] = useState<"info" | "visits" | "quiz" | "qr" | "history">("visits");
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [editingVisit, setEditingVisit] = useState<VisitItem | null>(null);
   const [editStatus, setEditStatus] = useState("");
@@ -207,6 +225,7 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
           {[
             { id: "info", label: "Informasi Pasien", icon: User },
             { id: "visits", label: "Jadwal & Kunjungan", icon: Calendar },
+            { id: "quiz", label: "Hasil Kuis", icon: ClipboardCheck },
             { id: "qr", label: "QR Code", icon: QrCode },
             { id: "history", label: "Riwayat", icon: History },
           ].map((tab) => {
@@ -413,6 +432,139 @@ export function PatientDetailClient({ patient }: { patient: PatientData }) {
                     <Plus className="w-4 h-4" />
                     Tambah / Atur Ulang Jadwal
                   </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Tab: Quiz Results (Doctor / Researcher View with Answer Key) */}
+        {activeTab === "quiz" && (
+          <div className="p-5 sm:p-6 space-y-5">
+            {!treatment ? (
+              <p className="text-sm text-slate-500 text-center py-8">
+                Pasien belum memiliki rencana perawatan PSA.
+              </p>
+            ) : !treatment.quizSubmission ? (
+              <div className="py-10 text-center space-y-2.5 max-w-md mx-auto">
+                <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+                  <ClipboardCheck className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-extrabold text-slate-900">
+                  {treatment.status === "COMPLETED"
+                    ? "Pasien Belum Mengisi Kuis Pemahaman"
+                    : "Kuis Belum Terbuka"}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                  {treatment.status === "COMPLETED"
+                    ? "Seluruh kunjungan kontrol telah selesai. Kuis pemahaman sudah aktif di portal pasien."
+                    : "Kuis pemahaman akhir perawatan otomatis terbuka setelah seluruh kunjungan kontrol berstatus selesai."}
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                      <Award className="w-6 h-6" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm sm:text-base font-extrabold text-emerald-950">
+                        Kuis Pemahaman PSA Telah Dikerjakan
+                      </p>
+                      <p className="text-xs text-emerald-800/80 mt-0.5">
+                        Dikirim pada:{" "}
+                        {new Date(treatment.quizSubmission.submittedAt).toLocaleString("id-ID", {
+                          dateStyle: "long",
+                          timeStyle: "short",
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="px-4 py-2 rounded-xl bg-white border border-emerald-200 text-center shrink-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Skor Akhir
+                    </p>
+                    <p className="text-xl font-extrabold text-emerald-700">
+                      {treatment.quizSubmission.score} / {treatment.quizSubmission.totalQuestions}{" "}
+                      <span className="text-xs font-bold text-slate-500">
+                        (
+                        {Math.round(
+                          (treatment.quizSubmission.score /
+                            treatment.quizSubmission.totalQuestions) *
+                            100
+                        )}
+                        %)
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  {quizQuestions.map((q, idx) => {
+                    const ansMap = treatment.quizSubmission!.answers;
+                    const patientAnswer =
+                      ansMap[String(q.id)] ?? ansMap[String(q.orderNumber)] ?? "-";
+                    const correctKey = q.correctOption;
+                    const isCorrect = patientAnswer === correctKey;
+                    const patientOption = q.options.find((o) => o.key === patientAnswer);
+                    const correctOption = q.options.find((o) => o.key === correctKey);
+
+                    return (
+                      <div
+                        key={q.id}
+                        className={`p-4 rounded-2xl border space-y-2 ${
+                          isCorrect
+                            ? "border-emerald-200/80 bg-emerald-50/30"
+                            : "border-rose-200/80 bg-rose-50/30"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="text-xs sm:text-sm font-bold text-slate-900">
+                            {idx + 1}. {q.question}
+                          </p>
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 whitespace-nowrap ${
+                              isCorrect
+                                ? "bg-emerald-100 text-emerald-700"
+                                : "bg-rose-100 text-rose-700"
+                            }`}
+                          >
+                            {isCorrect ? (
+                              <>
+                                <CheckCircle2 className="w-3 h-3" />
+                                Benar
+                              </>
+                            ) : (
+                              <>
+                                <XCircle className="w-3 h-3" />
+                                Salah
+                              </>
+                            )}
+                          </span>
+                        </div>
+
+                        <div className="grid sm:grid-cols-2 gap-2 text-xs">
+                          <div className="p-2.5 rounded-xl bg-white border border-slate-200/70">
+                            <span className="font-semibold text-slate-400 block text-[10px] uppercase tracking-wider">
+                              Jawaban Pasien
+                            </span>
+                            <span className="font-bold text-slate-800">
+                              {patientAnswer}. {patientOption?.label || "-"}
+                            </span>
+                          </div>
+                          <div className="p-2.5 rounded-xl bg-white border border-slate-200/70">
+                            <span className="font-semibold text-slate-400 block text-[10px] uppercase tracking-wider">
+                              Kunci Jawaban Peneliti
+                            </span>
+                            <span className="font-bold text-emerald-700">
+                              {correctKey}. {correctOption?.label || "-"}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </>
             )}

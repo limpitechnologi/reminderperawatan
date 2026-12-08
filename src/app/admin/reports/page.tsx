@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ReportsCharts } from "@/components/admin/ReportsCharts";
-import { AlertCircle, CheckCircle2, Clock, Download, Filter } from "lucide-react";
+import { AlertCircle, Award, CheckCircle2, Clock, Download, Filter } from "lucide-react";
 
 export default async function AdminReportsPage({
   searchParams,
@@ -23,7 +23,7 @@ export default async function AdminReportsPage({
         }
       : undefined;
 
-  const [treatments, visits] = await Promise.all([
+  const [treatments, visits, quizSubmissions] = await Promise.all([
     prisma.treatment.findMany({
       where:
         fromDate || toDate
@@ -37,7 +37,47 @@ export default async function AdminReportsPage({
     prisma.visit.findMany({
       where: visitWhere,
     }),
+    prisma.quizSubmission.findMany({
+      where:
+        fromDate || toDate
+          ? {
+              submittedAt: {
+                ...(fromDate ? { gte: fromDate } : {}),
+                ...(toDate ? { lte: toDate } : {}),
+              },
+            }
+          : undefined,
+      include: {
+        patient: {
+          select: {
+            id: true,
+            noRekamMedis: true,
+            user: { select: { name: true } },
+          },
+        },
+        treatment: {
+          select: { diagnosisPulpa: true, nomorGigi: true },
+        },
+      },
+      orderBy: { submittedAt: "desc" },
+    }),
   ]);
+
+  const avgQuizScore =
+    quizSubmissions.length > 0
+      ? (
+          quizSubmissions.reduce((acc, q) => acc + q.score, 0) / quizSubmissions.length
+        ).toFixed(1)
+      : "0";
+  const avgQuizPct =
+    quizSubmissions.length > 0
+      ? Math.round(
+          quizSubmissions.reduce(
+            (acc, q) => acc + (q.score / q.totalQuestions) * 100,
+            0
+          ) / quizSubmissions.length
+        )
+      : 0;
 
   const completedTreatments = treatments.filter((t) => t.status === "COMPLETED").length;
   const onProgressTreatments = treatments.filter((t) => t.status === "ON_PROGRESS").length;
@@ -214,6 +254,80 @@ export default async function AdminReportsPage({
       </div>
 
       <ReportsCharts caseData={caseData} statusData={statusData} />
+
+      {/* Ringkasan Hasil Kuis Pemahaman Pasien */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <Award className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-base font-bold text-slate-900">
+                Rekap Kuis Pemahaman PSA (Akhir Perawatan)
+              </h2>
+              <p className="text-xs text-slate-500">
+                Data evaluasi pasien setelah rangkaian kunjungan selesai (tersedia di sheet Excel)
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span className="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-100">
+              {quizSubmissions.length} Pengisi Kuis
+            </span>
+            <span className="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100">
+              Rata-rata: {avgQuizScore} ({avgQuizPct}%)
+            </span>
+            <Link
+              href="/admin/quiz"
+              className="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition"
+            >
+              Kelola &amp; Lihat Hasil
+            </Link>
+          </div>
+        </div>
+
+        {quizSubmissions.length === 0 ? (
+          <p className="text-sm text-slate-500 py-4 text-center">
+            Belum ada pasien yang mengisi kuis pemahaman akhir perawatan.
+          </p>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {quizSubmissions.slice(0, 10).map((qs) => (
+              <div
+                key={qs.id}
+                className="py-3 flex flex-wrap items-center justify-between gap-3 text-sm"
+              >
+                <div className="min-w-0">
+                  <p className="font-bold text-slate-900 truncate">
+                    {qs.patient.user.name}{" "}
+                    <span className="font-mono text-xs font-normal text-slate-500">
+                      ({qs.patient.noRekamMedis})
+                    </span>
+                  </p>
+                  <p className="text-xs text-slate-500 truncate">
+                    {qs.treatment.diagnosisPulpa} • Gigi {qs.treatment.nomorGigi} •{" "}
+                    {qs.submittedAt.toLocaleDateString("id-ID", { dateStyle: "medium" })}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold whitespace-nowrap">
+                    Skor {qs.score}/{qs.totalQuestions}
+                  </span>
+                  <Link
+                    href={`/admin/patients/${qs.patient.id}`}
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition"
+                  >
+                    Detail
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

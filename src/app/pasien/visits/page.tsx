@@ -8,6 +8,7 @@ import {
   CalendarClock,
   CheckCircle2,
   ChevronRight,
+  ClipboardCheck,
   Clock,
   Stethoscope,
 } from "lucide-react";
@@ -40,6 +41,13 @@ export default async function PasienVisitsPage({
     include: {
       doctor: { select: { name: true, klinik: true, spesialisasi: true } },
       visits: { orderBy: { kunjunganKe: "asc" } },
+      quizSubmission: {
+        select: {
+          id: true,
+          score: true,
+          totalQuestions: true,
+        },
+      },
     },
   });
 
@@ -162,6 +170,62 @@ export default async function PasienVisitsPage({
               </div>
             </div>
           </div>
+
+          {/* Quiz CTA Banner when all visits completed */}
+          {(treatment.status === "COMPLETED" ||
+            (visits.length > 0 && completedCount === visits.length)) && (
+            <div
+              className={`rounded-3xl border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm ${
+                treatment.quizSubmission
+                  ? "bg-emerald-50/70 border-emerald-200"
+                  : "bg-gradient-to-r from-blue-600 via-blue-700 to-sky-600 border-blue-500 text-white"
+              }`}
+            >
+              <div className="flex items-start gap-3.5 min-w-0">
+                <div
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
+                    treatment.quizSubmission
+                      ? "bg-emerald-100 text-emerald-700"
+                      : "bg-white/15 text-white"
+                  }`}
+                >
+                  <ClipboardCheck className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3
+                    className={`text-sm sm:text-base font-extrabold ${
+                      treatment.quizSubmission ? "text-emerald-950" : "text-white"
+                    }`}
+                  >
+                    {treatment.quizSubmission
+                      ? `Kuis Pemahaman Selesai — Skor ${treatment.quizSubmission.score}/${treatment.quizSubmission.totalQuestions}`
+                      : "Seluruh Kunjungan Selesai! Lanjutkan ke Kuis Pemahaman PSA"}
+                  </h3>
+                  <p
+                    className={`text-xs sm:text-sm mt-0.5 leading-relaxed ${
+                      treatment.quizSubmission ? "text-emerald-800/80" : "text-sky-100"
+                    }`}
+                  >
+                    {treatment.quizSubmission
+                      ? "Evaluasi pemahaman akhir rangkaian perawatan saluran akar Anda sudah tersimpan."
+                      : "Bantu tim klinik mengevaluasi pemahaman Anda dengan menjawab 10 pertanyaan singkat."}
+                  </p>
+                </div>
+              </div>
+
+              <Link
+                href="/pasien/quiz"
+                className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition ${
+                  treatment.quizSubmission
+                    ? "bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                    : "bg-white text-blue-700 hover:bg-sky-50 shadow-sm"
+                }`}
+              >
+                {treatment.quizSubmission ? "Lihat Hasil Kuis" : "Mulai Kuis Sekarang"}
+                <ChevronRight className="w-4 h-4 shrink-0" />
+              </Link>
+            </div>
+          )}
 
           {/* Visit Timeline */}
           {filteredVisits.length === 0 ? (

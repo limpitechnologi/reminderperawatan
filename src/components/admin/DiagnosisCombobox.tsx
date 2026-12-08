@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, PenLine } from "lucide-react";
 import type { DiagnosisOption } from "@/lib/diagnoses";
 
@@ -22,6 +22,7 @@ export function DiagnosisCombobox({
   onSelectOption?: (opt: DiagnosisOption) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [showAllOnOpen, setShowAllOnOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -35,6 +36,18 @@ export function DiagnosisCombobox({
     return () => document.removeEventListener("mousedown", handleOutside);
   }, []);
 
+  const filteredOptions = useMemo(() => {
+    const q = value.trim().toLowerCase();
+    if (!q || showAllOnOpen) return options;
+    const matches = options.filter(
+      (opt) =>
+        opt.label.toLowerCase().includes(q) ||
+        opt.kodeIcd.toLowerCase().includes(q) ||
+        (opt.acuanTindakan?.toLowerCase().includes(q) ?? false)
+    );
+    return matches.length > 0 ? matches : options;
+  }, [options, value, showAllOnOpen]);
+
   return (
     <div ref={containerRef} className="relative">
       <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -45,6 +58,7 @@ export function DiagnosisCombobox({
           type="button"
           onClick={() => {
             onChange("");
+            setShowAllOnOpen(true);
             setOpen(false);
             inputRef.current?.focus();
           }}
@@ -61,8 +75,13 @@ export function DiagnosisCombobox({
           type="text"
           required={required}
           value={value}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setShowAllOnOpen(true);
+            setOpen(true);
+          }}
           onChange={(e) => {
+            setShowAllOnOpen(false);
+            setOpen(true);
             onChange(e.target.value);
           }}
           placeholder={placeholder}
@@ -70,7 +89,10 @@ export function DiagnosisCombobox({
         />
         <button
           type="button"
-          onClick={() => setOpen((prev) => !prev)}
+          onClick={() => {
+            setShowAllOnOpen(true);
+            setOpen((prev) => !prev);
+          }}
           aria-label={`Tampilkan pilihan ${label}`}
           className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
         >
@@ -79,8 +101,8 @@ export function DiagnosisCombobox({
       </div>
 
       {open && (
-        <div className="absolute z-30 mt-1.5 w-full bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 max-h-60 overflow-y-auto">
-          {options.map((opt) => {
+        <div className="absolute z-30 mt-1.5 w-full bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 max-h-72 overflow-y-auto">
+          {filteredOptions.map((opt) => {
             const selected = value === opt.label;
             return (
               <button
@@ -91,14 +113,21 @@ export function DiagnosisCombobox({
                   onSelectOption?.(opt);
                   setOpen(false);
                 }}
-                className={`w-full px-3.5 py-2 text-left text-sm flex items-center justify-between gap-2 transition ${
+                className={`w-full px-3.5 py-2.5 text-left text-sm flex items-start justify-between gap-2 transition ${
                   selected
                     ? "bg-blue-50 text-blue-700 font-semibold"
                     : "text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                <span className="truncate">{opt.label}</span>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 shrink-0">
+                <div className="min-w-0">
+                  <p className="leading-snug">{opt.label}</p>
+                  {opt.acuanTindakan && (
+                    <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">
+                      {opt.acuanTindakan}
+                    </p>
+                  )}
+                </div>
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold shrink-0 mt-0.5">
                   {opt.kodeIcd}
                 </span>
               </button>

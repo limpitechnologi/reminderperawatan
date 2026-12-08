@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
+  Award,
   BarChart3,
   Bell,
   CalendarDays,
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { href: "/admin/patients/new", label: "Tambah Pasien", icon: UserPlus },
   { href: "/admin/schedule", label: "Jadwal", icon: CalendarDays },
   { href: "/admin/monitoring", label: "Monitoring", icon: ClipboardCheck },
+  { href: "/admin/quiz", label: "Kuis & Evaluasi", icon: Award },
   { href: "/admin/reports", label: "Laporan", icon: BarChart3 },
   { href: "/admin/notifications", label: "Notifikasi", icon: Bell },
   { href: "/admin/doctors", label: "Akun Dokter", icon: ShieldPlus },

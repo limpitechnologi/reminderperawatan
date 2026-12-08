@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/auth";
+import { getAllAdminQuizQuestions } from "@/lib/quiz-store";
 import { PatientDetailClient } from "@/components/admin/PatientDetailClient";
 
 export default async function AdminPatientDetailPage({
@@ -12,22 +13,26 @@ export default async function AdminPatientDetailPage({
   const patientId = Number(id);
   if (Number.isNaN(patientId)) notFound();
 
-  const patient = await prisma.patient.findUnique({
-    where: { id: patientId },
-    include: {
-      user: { select: { id: true, name: true, email: true, phone: true, password: true } },
-      treatments: {
-        orderBy: { createdAt: "desc" },
-        include: {
-          visits: { orderBy: { kunjunganKe: "asc" } },
+  const [patient, quizQuestions] = await Promise.all([
+    prisma.patient.findUnique({
+      where: { id: patientId },
+      include: {
+        user: { select: { id: true, name: true, email: true, phone: true, password: true } },
+        treatments: {
+          orderBy: { createdAt: "desc" },
+          include: {
+            visits: { orderBy: { kunjunganKe: "asc" } },
+            quizSubmission: true,
+          },
+        },
+        activityLogs: {
+          orderBy: { waktuAkses: "desc" },
+          take: 20,
         },
       },
-      activityLogs: {
-        orderBy: { waktuAkses: "desc" },
-        take: 20,
-      },
-    },
-  });
+    }),
+    getAllAdminQuizQuestions(),
+  ]);
 
   if (!patient) notFound();
 
@@ -71,6 +76,15 @@ export default async function AdminPatientDetailPage({
         jumlahReschedule: v.jumlahReschedule,
         catatanKlinis: v.catatanKlinis,
       })),
+      quizSubmission: t.quizSubmission
+        ? {
+            id: t.quizSubmission.id,
+            score: t.quizSubmission.score,
+            totalQuestions: t.quizSubmission.totalQuestions,
+            submittedAt: t.quizSubmission.submittedAt.toISOString(),
+            answers: t.quizSubmission.answers as Record<string, string>,
+          }
+        : null,
     })),
     activityLogs: patient.activityLogs.map((l) => ({
       id: l.id,
@@ -79,5 +93,5 @@ export default async function AdminPatientDetailPage({
     })),
   };
 
-  return <PatientDetailClient patient={serialized} />;
+  return <PatientDetailClient patient={serialized} quizQuestions={quizQuestions} />;
 }
