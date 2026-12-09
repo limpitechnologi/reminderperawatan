@@ -4,6 +4,7 @@ import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { PublicUserGuideModal } from "@/components/PublicUserGuideModal";
 import {
   ArrowLeft,
   BellRing,
@@ -67,13 +68,21 @@ function LoginForm() {
 
       {/* Top Bar */}
       <header className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-2">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-white/80 backdrop-blur border border-slate-200/80 text-xs sm:text-sm font-semibold text-slate-600 hover:text-blue-600 hover:border-blue-200 shadow-sm transition shrink-0 whitespace-nowrap"
-        >
-          <ArrowLeft className="w-4 h-4 shrink-0" />
-          Kembali ke Beranda
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-white/80 backdrop-blur border border-slate-200/80 text-xs sm:text-sm font-semibold text-slate-600 hover:text-blue-600 hover:border-blue-200 shadow-sm transition shrink-0 whitespace-nowrap"
+          >
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            Kembali ke Beranda
+          </Link>
+          <PublicUserGuideModal
+            defaultRole={role}
+            autoOpenOnFirstVisit
+            showTriggerButton
+            triggerLabel="Panduan"
+          />
+        </div>
 
         <Link
           href="/register"

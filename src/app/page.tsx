@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Image from "next/image";
 import { getSession } from "@/lib/auth";
+import { PublicUserGuideModal } from "@/components/PublicUserGuideModal";
 import {
   Activity,
   ArrowRight,
@@ -49,6 +50,9 @@ export default async function HomePage() {
             <a href="#akses" className="hover:text-blue-600 transition">
               Portal Akses
             </a>
+            <Link href="/panduan" className="text-blue-600 hover:text-blue-700 transition">
+              Panduan
+            </Link>
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
@@ -112,6 +116,12 @@ export default async function HomePage() {
                 <Stethoscope className="w-4 h-4 shrink-0" />
                 Portal Dokter Sp.KG
               </Link>
+              <PublicUserGuideModal
+                autoOpenOnFirstVisit
+                showTriggerButton
+                triggerLabel="Panduan Penggunaan"
+                triggerClassName="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-blue-700 font-bold text-sm transition"
+              />
             </div>
 
             <div className="pt-4 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 max-w-lg">

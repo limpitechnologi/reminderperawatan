@@ -20,8 +20,15 @@ function createPrismaClient() {
   return new PrismaClient({ adapter });
 }
 
+function hasLatestModels(client: PrismaClient | undefined): client is PrismaClient {
+  if (!client) return false;
+  const record = client as unknown as Record<string, unknown>;
+  return Boolean(record.quizQuestion && record.quizSubmission);
+}
+
 export const prisma =
-  globalForPrisma.prisma && globalForPrisma.prismaVersion === PRISMA_SCHEMA_VERSION
+  hasLatestModels(globalForPrisma.prisma) &&
+  globalForPrisma.prismaVersion === PRISMA_SCHEMA_VERSION
     ? globalForPrisma.prisma
     : createPrismaClient();
 

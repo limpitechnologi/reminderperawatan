@@ -35,15 +35,36 @@ function normalizeOptions(raw: unknown): QuizOptionItem[] {
     }));
 }
 
+function getFallbackAdminQuestions(): AdminQuizQuestionDTO[] {
+  return QUIZ_QUESTIONS.map((q) => ({
+    id: q.id,
+    orderNumber: q.id,
+    question: q.question,
+    options: q.options,
+    correctOption: QUIZ_ANSWER_KEY[q.id] || "A",
+    isActive: true,
+  }));
+}
+
+function getQuizQuestionDelegate() {
+  const client = prisma as unknown as {
+    quizQuestion?: typeof prisma.quizQuestion;
+  };
+  return client?.quizQuestion;
+}
+
 let seedPromise: Promise<void> | null = null;
 
 export async function ensureQuizQuestionsSeeded(): Promise<void> {
+  const delegate = getQuizQuestionDelegate();
+  if (!delegate) return;
+
   if (!seedPromise) {
     seedPromise = (async () => {
-      const count = await prisma.quizQuestion.count();
+      const count = await delegate.count();
       if (count > 0) return;
 
-      await prisma.quizQuestion.createMany({
+      await delegate.createMany({
         data: QUIZ_QUESTIONS.map((q) => ({
           orderNumber: q.id,
           question: q.question,
@@ -60,8 +81,18 @@ export async function ensureQuizQuestionsSeeded(): Promise<void> {
 }
 
 export async function getActivePublicQuizQuestions(): Promise<PublicQuizQuestionDTO[]> {
+  const delegate = getQuizQuestionDelegate();
+  if (!delegate) {
+    return getFallbackAdminQuestions().map(({ id, orderNumber, question, options }) => ({
+      id,
+      orderNumber,
+      question,
+      options,
+    }));
+  }
+
   await ensureQuizQuestionsSeeded();
-  const rows = await prisma.quizQuestion.findMany({
+  const rows = await delegate.findMany({
     where: { isActive: true },
     orderBy: [{ orderNumber: "asc" }, { id: "asc" }],
   });
@@ -75,8 +106,13 @@ export async function getActivePublicQuizQuestions(): Promise<PublicQuizQuestion
 }
 
 export async function getAllAdminQuizQuestions(): Promise<AdminQuizQuestionDTO[]> {
+  const delegate = getQuizQuestionDelegate();
+  if (!delegate) {
+    return getFallbackAdminQuestions();
+  }
+
   await ensureQuizQuestionsSeeded();
-  const rows = await prisma.quizQuestion.findMany({
+  const rows = await delegate.findMany({
     orderBy: [{ orderNumber: "asc" }, { id: "asc" }],
   });
 
